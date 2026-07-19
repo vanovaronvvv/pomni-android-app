@@ -1,0 +1,3831 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Помни — выбор языка</title>
+  <!-- POMNI_BUILD:345 -->
+  <script>
+    window.POMNI_BUILD = 345;
+    (function () {
+      var build = String(window.POMNI_BUILD);
+      if (localStorage.getItem('pomni_build') !== build) {
+        localStorage.clear();
+        localStorage.setItem('pomni_build', build);
+      }
+      /* Авто-обновление: если файл изменился — страница перезагрузится сама */
+      if (location.protocol === 'file:') {
+        setInterval(function () {
+          var xhr = new XMLHttpRequest();
+          xhr.open('GET', 'index.html?_=' + Date.now(), true);
+          xhr.onload = function () {
+            if (xhr.status === 0 || xhr.status === 200) {
+              var m = xhr.responseText.match(/POMNI_BUILD:(\d+)/);
+              if (m && parseInt(m[1], 10) > window.POMNI_BUILD) location.reload();
+            }
+          };
+          xhr.send();
+        }, 2000);
+      }
+      window.addEventListener('pageshow', function (e) {
+        if (e.persisted) location.reload();
+      });
+    })();
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'Segoe UI', 'system-ui', 'sans-serif'] },
+          colors: {
+            surface: '#0f1117',
+            card: '#1a1d27',
+            card2: '#222633',
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      background: #0a0a0a;
+      min-height: 100dvh;
+    }
+    .phone-frame {
+      width: min(390px, 100vw);
+      height: min(844px, 100dvh);
+      box-shadow: 0 25px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06);
+      --phone-system-bar: 36px;
+    }
+    /* Полноэкран на реальном Android (Capacitor) */
+    html.native-app, html.native-app body {
+      margin: 0; padding: 0; background: #141414;
+    }
+    html.native-app .phone-frame {
+      width: 100vw; height: 100dvh; max-width: none; max-height: none;
+      border-radius: 0 !important; box-shadow: none;
+      --phone-system-bar: env(safe-area-inset-top, 0px);
+    }
+    html.native-app .status-bar,
+    html.native-app .phone-nav-bar { display: none !important; }
+    .phone-frame > .screen.active {
+      flex: 1 1 0%;
+      min-height: 0;
+      height: auto;
+    }
+    .screen { display: none; }
+    .screen.active { display: flex; }
+    .mode-blue { --accent: #3b82f6; --accent-dim: rgba(59,130,246,.15); --accent-glow: rgba(59,130,246,.35); }
+    .mode-orange { --accent: #f97316; --accent-dim: rgba(249,115,22,.15); --accent-glow: rgba(249,115,22,.35); }
+    .accent-bg { background: var(--accent); }
+    .accent-text { color: var(--accent); }
+    .accent-border { border-color: var(--accent); }
+    .accent-ring { box-shadow: 0 0 0 2px var(--accent-glow); }
+    .accent-soft { background: var(--accent-dim); }
+    .date-scroll::-webkit-scrollbar { display: none; }
+    .date-scroll { scrollbar-width: none; }
+    .day-pill.active { background: var(--accent); color: #fff; box-shadow: 0 4px 14px var(--accent-glow); }
+    .time-row:hover, .time-row.active { background: var(--accent-dim); border-left: 3px solid var(--accent); }
+    .drum-wrap { position: relative; height: 160px; overflow: hidden; }
+    .drum-wrap::before, .drum-wrap::after {
+      content: ''; position: absolute; left: 0; right: 0; height: 55px; z-index: 2; pointer-events: none;
+    }
+    .drum-wrap::before { top: 0; background: linear-gradient(to bottom, #1a1d27, transparent); }
+    .drum-wrap::after { bottom: 0; background: linear-gradient(to top, #1a1d27, transparent); }
+    .drum-highlight {
+      position: absolute; left: 8px; right: 8px; top: 50%; transform: translateY(-50%);
+      height: 44px; border-radius: 12px; background: var(--accent-dim);
+      border: 1px solid var(--accent-glow); pointer-events: none; z-index: 1;
+    }
+    .drum-col {
+      height: 160px; overflow-y: scroll; scroll-snap-type: y mandatory;
+      scrollbar-width: none; -ms-overflow-style: none;
+    }
+    .drum-col::-webkit-scrollbar { display: none; }
+    .drum-item {
+      height: 44px; display: flex; align-items: center; justify-content: center;
+      scroll-snap-align: center; font-size: 1.35rem; font-weight: 600; color: #64748b;
+      transition: color .15s, transform .15s;
+    }
+    .drum-item.selected { color: #f1f5f9; transform: scale(1.08); }
+    .vol-slider {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+      border-radius: 999px; background: #2d3344; outline: none;
+    }
+    .vol-slider::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%;
+      background: var(--accent); cursor: pointer; box-shadow: 0 2px 8px var(--accent-glow);
+    }
+    .vol-slider::-moz-range-thumb {
+      width: 22px; height: 22px; border-radius: 50%; border: none;
+      background: var(--accent); cursor: pointer;
+    }
+    .bottom-widget {
+      bottom: var(--phone-system-bar, 32px);
+      transform: translateY(calc(100% + 40px));
+      transition: transform .35s cubic-bezier(.34,1.56,.64,1);
+    }
+    .bottom-widget.visible { transform: translateY(0); }
+    .entries-panel { transition: max-height .4s ease, opacity .3s; }
+    .entries-panel.collapsed { max-height: 120px; overflow: hidden; }
+    .entries-panel.expanded { max-height: 420px; }
+    .fade-in { animation: fadeIn .35s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .weather-icon { filter: drop-shadow(0 2px 6px rgba(251,191,36,.3)); }
+    /* --- Онбординг: экран 1 (язык) --- */
+    .onboard-dark { background: #141414; color: #fff; }
+    .onboard-orange { color: #e8703a; }
+    .status-bar {
+      height: var(--phone-system-bar, 32px);
+      padding: 0 20px;
+      font-size: 14px;
+      font-weight: 600;
+      background: #000;
+      color: #fff;
+      flex-shrink: 0;
+      box-sizing: border-box;
+    }
+    .status-bar-icons svg {
+      display: block;
+    }
+    .status-bar-icons svg:first-child {
+      width: 18px;
+      height: 12px;
+    }
+    .status-bar-icons svg:last-child {
+      width: 26px;
+      height: 13px;
+    }
+    .phone-nav-bar {
+      height: var(--phone-system-bar, 32px);
+      flex-shrink: 0;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 20px;
+      box-sizing: border-box;
+      z-index: 40;
+    }
+    .phone-nav-btn {
+      background: none;
+      border: none;
+      padding: 0 18px;
+      cursor: default;
+      color: #fff;
+      opacity: 0.9;
+      line-height: 0;
+    }
+    .phone-nav-btn svg {
+      width: 22px;
+      height: 22px;
+    }
+    .lang-row {
+      display: grid; grid-template-columns: 44px 56px;
+      align-items: center; justify-content: center; gap: 24px;
+    }
+    .lang-code {
+      font-size: 1.15rem; font-weight: 400; color: #fff;
+      transition: color .25s ease; text-align: right;
+    }
+    .lang-code.selected { color: #e8703a; }
+    .flag-square {
+      width: 56px; height: 56px; border-radius: 18px;
+      position: relative; overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 0; cursor: pointer; background: #1c1c1c;
+      transition: opacity .25s ease, transform .2s ease, box-shadow .25s ease;
+      box-shadow:
+        0 12px 28px rgba(0, 0, 0, 0.5),
+        0 4px 10px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.18);
+    }
+    .flag-square::before {
+      content: '';
+      position: absolute; inset: 0; border-radius: inherit;
+      background: linear-gradient(
+        155deg,
+        rgba(255, 255, 255, 0.42) 0%,
+        rgba(255, 255, 255, 0.1) 38%,
+        transparent 52%,
+        rgba(0, 0, 0, 0.08) 100%
+      );
+      pointer-events: none; z-index: 2;
+    }
+    .flag-square::after {
+      content: '';
+      position: absolute;
+      top: 3px; left: 10%; right: 10%; height: 42%;
+      border-radius: 40% 40% 55% 55%;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0.28), transparent);
+      pointer-events: none; z-index: 3;
+    }
+    .flag-square svg {
+      width: 100%; height: 100%; object-fit: cover;
+      display: block; position: relative; z-index: 1;
+    }
+    .flag-square.dimmed {
+      opacity: 0.38;
+      box-shadow:
+        0 6px 16px rgba(0, 0, 0, 0.35),
+        0 2px 6px rgba(0, 0, 0, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .flag-square:active { transform: scale(0.94); }
+    .btn-dalee {
+      color: #e8703a; font-size: 1.15rem; font-weight: 400;
+      background: none; border: none; cursor: pointer;
+      transition: opacity .2s;
+    }
+    .btn-dalee:active { opacity: .65; }
+    .btn-dalee:disabled { opacity: .35; cursor: default; }
+    .lang-screen-body {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+    }
+    .lang-screen-stack {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 4rem;
+    }
+    .lang-title {
+      font-size: 0.9rem; font-weight: 400; color: #5a5a5a;
+      text-align: center; letter-spacing: 0.04em;
+    }
+    /* --- Экран 2: screen-2-variant 1.1 --- */
+    #screen-calendar {
+      background: #1a1a1a;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      position: relative;
+      overflow: hidden;
+      min-height: 0;
+    }
+    #screen-calendar > .date-bar-wrap,
+    #screen-calendar > #cal-dots,
+    #screen-calendar > .cal-header,
+    #screen-calendar > .cal-top-bar,
+    #screen-calendar > .status-bar {
+      flex-shrink: 0;
+    }
+    .cal-flow-body {
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overflow-anchor: none;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      scrollbar-width: none;
+      position: relative;
+    }
+    .cal-flow-body::-webkit-scrollbar { display: none; }
+    #screen-calendar > :not(.cal-year-pattern) {
+      position: relative;
+      z-index: 1;
+    }
+    .cal-year-pattern {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 220vmax;
+      height: 220vmax;
+      transform: translate(-50%, -50%) rotate(-45deg);
+      transform-origin: center center;
+      background-repeat: repeat;
+      background-size: 74px 38px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .cal-top-bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 0 24px;
+      min-height: 86px;
+      box-sizing: border-box;
+    }
+    .mode-switch {
+      position: relative;
+      display: block;
+      width: 96px;
+      height: 12px;
+      padding: 1px;
+      border-radius: 999px;
+      --mode-gap: 1px;
+      --mode-half: calc((100% - 1px - var(--mode-gap)) / 2);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.035);
+      cursor: pointer;
+      justify-self: center;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      transition: background .25s ease, border-color .25s ease;
+    }
+    .mode-switch:active { transform: scale(0.98); opacity: 0.92; }
+    .mode-switch-slider {
+      position: absolute;
+      top: 50%;
+      left: 3px;
+      width: calc(var(--mode-half) - 4px);
+      height: 4px;
+      border-radius: 999px;
+      box-sizing: border-box;
+      background: #fff;
+      border: none;
+      box-shadow: none;
+      transform: translateY(-50%);
+      transition: left .3s ease;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .mode-switch.mode-orange .mode-switch-slider {
+      left: calc(1px + var(--mode-half) + var(--mode-gap) + 1px);
+    }
+    .cal-header {
+      position: relative;
+      padding: 0 8px 10px;
+      min-height: 0;
+    }
+    .cal-surface-bulge {
+      position: relative;
+      border: none;
+      box-sizing: border-box;
+      overflow: hidden;
+      background:
+        radial-gradient(
+          ellipse 118% 92% at 50% -8%,
+          rgba(255, 255, 255, 0.13) 0%,
+          rgba(255, 255, 255, 0.05) 36%,
+          rgba(0, 0, 0, 0.06) 68%,
+          rgba(0, 0, 0, 0.16) 100%
+        );
+      box-shadow:
+        inset 0 3px 10px rgba(255, 255, 255, 0.1),
+        inset 0 -14px 28px rgba(0, 0, 0, 0.34),
+        inset 14px 0 22px rgba(0, 0, 0, 0.14),
+        inset -14px 0 22px rgba(0, 0, 0, 0.14),
+        0 12px 28px rgba(0, 0, 0, 0.24);
+    }
+    .cal-surface-bulge::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        ellipse 72% 48% at 50% 6%,
+        rgba(255, 255, 255, 0.2) 0%,
+        rgba(255, 255, 255, 0.05) 44%,
+        transparent 72%
+      );
+      pointer-events: none;
+      z-index: 0;
+    }
+    .cal-surface-bulge::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(
+        ellipse 105% 95% at 50% 52%,
+        transparent 42%,
+        rgba(0, 0, 0, 0.1) 82%,
+        rgba(0, 0, 0, 0.22) 100%
+      );
+      pointer-events: none;
+      z-index: 0;
+    }
+    .cal-surface-bulge > * {
+      position: relative;
+      z-index: 1;
+    }
+    .cal-header-panel {
+      border-radius: 32px 32px 44px 44px;
+      padding: 16px 12px 18px;
+    }
+    .cal-header-panel .cal-date-center {
+      position: relative;
+      z-index: 1;
+    }
+    .cal-header-panel .cal-day-big,
+    .cal-header-panel .cal-weather-temp,
+    .cal-header-panel .cal-relative,
+    .cal-header-panel .cal-month {
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+    }
+    .cal-swipe-zone {
+      touch-action: pan-y;
+    }
+    .cal-weather-wrap {
+      position: absolute;
+      right: calc(50% + 2.3rem + 14px);
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      transition: opacity .25s ease;
+    }
+    .cal-weather-wrap.cal-weather-loading {
+      opacity: 0.45;
+    }
+    #cal-weather-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 0;
+      flex-shrink: 0;
+    }
+    #cal-weather-icon svg {
+      display: block;
+      width: 48px;
+      height: 40px;
+    }
+    .cal-weather-temp {
+      font-size: 1.5rem;
+      font-weight: 300;
+      color: #fff;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .cal-date-center {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .cal-date-top {
+      position: relative;
+      width: 100%;
+      min-height: 4.6rem;
+    }
+    .cal-day-big {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 4.6rem;
+      font-size: 4.25rem; font-weight: 300; line-height: 0.82;
+      letter-spacing: -0.04em; color: #fff;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .cal-relative {
+      position: absolute;
+      left: calc(50% + 2.3rem + 14px);
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.85rem; color: #fff;
+      white-space: nowrap;
+    }
+    .cal-month {
+      font-size: 1.404rem; font-weight: 400; color: #fff;
+      margin-top: 2px;
+      width: 100%;
+      text-align: center;
+    }
+    .cal-month-tab {
+      position: absolute;
+      top: calc(0% - 14px);
+      left: 50%;
+      transform: translateX(-50%);
+      min-width: 62px;
+      height: 24px;
+      padding: 3px 16px 0;
+      background: #d1d1d1;
+      border-radius: 15px 15px 0 0;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      z-index: 0;
+      width: fit-content;
+      max-width: calc(100% - 28px);
+      box-sizing: border-box;
+    }
+    .date-bar-shell.expanded .cal-month-tab {
+      display: flex;
+    }
+    .date-bar-shell.is-closing .cal-month-tab {
+      display: none;
+    }
+    .cal-month-tab-text {
+      font-size: 0.8rem;
+      font-weight: 400;
+      color: #6a6a6a;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .cal-weekdays {
+      display: contents;
+    }
+    .cal-weekday {
+      width: 100%;
+      max-width: var(--cal-cell);
+      justify-self: center;
+      align-self: end;
+      margin-bottom: 1px;
+      font-size: 0.72rem;
+      font-weight: 400;
+      color: #6a6a6a;
+      line-height: 1;
+      text-align: center;
+      user-select: none;
+    }
+    /* Общая серая «капсула» — полоска дней и блок «пусто» */
+    .cal-plate {
+      background: #d1d1d1;
+      border-radius: 24px;
+    }
+    .date-bar-wrap {
+      position: relative;
+      margin: 10px 14px 0;
+      padding-top: 2px;
+      padding-bottom: 16px;
+      overflow: visible;
+      transition: padding-top 0.48s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    .date-bar-wrap:has(.date-bar-shell.expanded) {
+      padding-top: 16px;
+    }
+    .date-bar-shell {
+      padding: 0;
+      position: relative;
+      overflow: visible;
+      z-index: 1;
+    }
+    .date-bar-shell.cal-plate {
+      background: #d1d1d1;
+      border-radius: 24px;
+    }
+    .cal-days-viewport {
+      overflow: visible;
+      background: transparent;
+      border-radius: 24px 24px 0 0;
+      position: relative;
+      z-index: 2;
+      box-sizing: border-box;
+      --cal-inset: 14px;
+      padding: var(--cal-inset);
+    }
+    .date-bar-shell.is-animating .cal-days-extra {
+      z-index: 0;
+    }
+    .date-bar-shell.is-animating .day-tile.selected {
+      z-index: 200;
+    }
+    .date-bar-shell.is-animating .day-tile {
+      transition: none;
+    }
+    .cal-accent-blue {
+      --cal-accent: #2563eb;
+      --cal-accent-gradient: linear-gradient(145deg, #4f93ff 0%, #2563eb 100%);
+      --cal-accent-glow: 0 6px 18px rgba(37, 99, 235, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .cal-accent-orange {
+      --cal-accent: #ea580c;
+      --cal-accent-gradient: linear-gradient(145deg, #fb923c 0%, #ea580c 100%);
+      --cal-accent-glow: 0 6px 18px rgba(234, 88, 12, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    #cal-days {
+      --cal-gap: 5px;
+      --cal-row-gap: 5px;
+      --cal-row: 42px;
+      --cal-cell: 42px;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      grid-template-rows: 16px;
+      justify-content: center;
+      column-gap: var(--cal-gap);
+      row-gap: 7px;
+      padding: 0;
+      margin-top: -8px;
+      justify-items: center;
+      align-items: center;
+      grid-auto-rows: var(--cal-row);
+      position: relative;
+      z-index: 2;
+      overflow: visible;
+      box-sizing: border-box;
+      width: 100%;
+      transition: grid-auto-rows 0.48s cubic-bezier(0.32, 0.72, 0, 1),
+                  row-gap 0.48s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    #cal-days.show-extra {
+      --cal-row: 48px;
+      --cal-row-gap: 2px;
+      grid-template-rows: 15px;
+      row-gap: var(--cal-row-gap);
+      grid-auto-rows: minmax(var(--cal-row), auto);
+    }
+    #cal-days:not(.show-extra) .cal-days-extra {
+      position: absolute;
+      left: 0;
+      right: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+    .cal-days-row {
+      display: contents;
+    }
+    .cal-days-extra {
+      grid-column: 1 / -1;
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+      box-sizing: border-box;
+      width: 100%;
+      transition: max-height 0.48s cubic-bezier(0.32, 0.72, 0, 1),
+                  opacity 0.15s ease;
+    }
+    .cal-days-extra-inner {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      justify-content: center;
+      column-gap: var(--cal-gap);
+      row-gap: var(--cal-row-gap, var(--cal-gap));
+      justify-items: center;
+      align-items: center;
+      grid-auto-rows: minmax(var(--cal-row), auto);
+      width: 100%;
+    }
+    #cal-days.show-extra .cal-days-extra {
+      max-height: 360px;
+      opacity: 1;
+    }
+    .date-bar-shell.expanded:not(.is-animating) .cal-days-extra {
+      overflow: visible;
+    }
+    .date-bar-shell.is-closing .cal-days-extra {
+      opacity: 0;
+      pointer-events: none;
+      transition: max-height 0.48s cubic-bezier(0.32, 0.72, 0, 1),
+                  opacity 0s linear;
+    }
+    .day-tile {
+      width: 100%;
+      max-width: var(--cal-cell);
+      height: var(--cal-cell);
+      border-radius: 16px;
+      background: #fff; color: #111; font-weight: 600; font-size: 25px;
+      display: flex; align-items: center; justify-content: center;
+      border: none; cursor: pointer;
+      position: relative;
+      z-index: 1;
+      justify-self: center;
+      transition: background-color .2s ease, box-shadow .2s ease, color .2s ease;
+      box-shadow: none;
+      flex-shrink: 0;
+      box-sizing: border-box;
+    }
+    .day-tile.other-month {
+      background: transparent;
+      color: #8a8a8a;
+      font-weight: 500;
+    }
+    .day-tile.other-month.selected {
+      background: var(--cal-accent-gradient, var(--cal-accent));
+      color: #fff;
+      font-weight: 600;
+    }
+    .day-tile.is-today:not(.selected) {
+      box-shadow: none;
+      outline: 2px solid var(--cal-accent);
+      outline-offset: -2px;
+    }
+    .day-tile.selected {
+      background: var(--cal-accent-gradient, var(--cal-accent));
+      color: #fff;
+      position: relative;
+      z-index: 200;
+      transform: scale(1.28);
+      outline: none;
+      box-shadow: var(--cal-accent-glow);
+    }
+    .date-tab-indicator {
+      position: absolute;
+      top: calc(100% - 14px);
+      left: 50%;
+      width: 62px;
+      height: 28px;
+      background: #d1d1d1;
+      border-radius: 0 0 15px 15px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      padding-bottom: 5px;
+      transform: translateX(-50%);
+      z-index: 1;
+      cursor: pointer;
+      border: none;
+    }
+    .date-chevron {
+      width: 0;
+      height: 0;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 7px solid #8a8a8a;
+      border-bottom: none;
+    }
+    .date-tab-indicator.expanded .date-chevron {
+      border-top: none;
+      border-bottom: 7px solid #8a8a8a;
+    }
+    .cal-dots-row {
+      display: flex; justify-content: center; gap: 4px;
+      margin-top: 26px;
+      margin-bottom: 26px;
+    }
+    .dot { width: 4px; height: 4px; border-radius: 50%; background: #484848; }
+    .dot.active { background: #fff; }
+    .cal-reminders-section {
+      margin: 0 14px;
+      flex-shrink: 0;
+      position: relative;
+      overflow: visible;
+    }
+    #cal-panel-blue.cal-reminders-panel,
+    .cal-panel-orange.cal-reminders-panel {
+      height: auto;
+      min-height: 0;
+      margin: 0;
+      flex-shrink: 0;
+      padding: 14px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: background .25s ease, box-shadow .25s ease;
+      position: relative;
+      overflow: visible;
+    }
+    #cal-panel-blue.cal-reminders-panel.cal-plate:has(.cal-reminder-bar) {
+      border-radius: 24px;
+      overflow: hidden;
+      background: #d1d1d1;
+      box-shadow: none;
+      border: none;
+    }
+    #cal-blue-cards-wrap:has(.cal-cards-expand) #cal-panel-blue.cal-reminders-panel.cal-plate:has(.cal-reminder-bar) {
+      overflow: visible;
+    }
+    #screen-calendar:not(.mode-orange) #cal-panel-blue:not(:has(.cal-reminder-bar)) {
+      background: transparent;
+      padding: 0;
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+    }
+    #screen-calendar:not(.mode-orange) #cal-panel-blue:not(:has(.cal-reminder-bar)) .empty-bar {
+      background: transparent;
+      color: #fff;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    #screen-calendar:not(.mode-orange) #cal-panel-blue:not(:has(.cal-reminder-bar)) .cal-panel-sound {
+      color: #fff;
+    }
+    #screen-calendar:not(.mode-orange) #cal-panel-blue:not(:has(.cal-reminder-bar)) .cal-panel-sound.is-silent {
+      color: rgba(255, 255, 255, 0.55);
+    }
+    .cal-panel-orange.cal-reminders-panel {
+      border-top-left-radius: 0;
+      border-top-right-radius: 5px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+    }
+    .cal-graphs-root {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+    }
+    .cal-graph-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+      position: relative;
+      overflow: visible;
+      padding-top: 14px;
+    }
+    .cal-graph-tab {
+      position: relative;
+      align-self: flex-start;
+      margin-top: -14px;
+      min-width: 62px;
+      height: 24px;
+      padding: 3px 16px 0;
+      background: #d1d1d1;
+      border-radius: 15px 15px 0 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      z-index: 2;
+      width: fit-content;
+      max-width: calc(100% - 28px);
+      box-sizing: border-box;
+      pointer-events: none;
+      flex-shrink: 0;
+    }
+    .cal-graph-tab-text {
+      font-size: 0.8rem;
+      font-weight: 400;
+      color: #6a6a6a;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .cal-graph-glass.cal-plate {
+      border: none;
+      border-radius: 0 24px 24px 24px;
+      overflow: visible;
+      position: relative;
+      background: #d1d1d1;
+      box-shadow: none;
+    }
+    .cal-graph-glass .cal-graph-header {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      width: 100%;
+      gap: 8px;
+      padding: 0 0 6px;
+      box-sizing: border-box;
+    }
+    .cal-graph-glass .cal-graph-weekdays {
+      display: flex;
+      align-items: center;
+      width: 100%;
+      gap: 3px;
+      padding: 0 14px;
+      box-sizing: border-box;
+    }
+    .cal-graph-glass .cal-panel-orange.cal-reminders-panel {
+      background: transparent;
+      box-shadow: none;
+      border-radius: 0;
+      margin: 0;
+      padding: 0 14px 14px;
+      overflow: visible;
+    }
+    .cal-cards-wrap {
+      position: relative;
+      overflow: visible;
+      width: 100%;
+    }
+    .cal-cards-wrap:has(.cal-cards-expand) {
+      padding-bottom: 16px;
+    }
+    .cal-graph-glass.cal-plate:has(.cal-cards-expand),
+    #cal-panel-blue.cal-plate:has(.cal-cards-expand) {
+      overflow: visible;
+    }
+    .cal-cards-expand {
+      position: absolute;
+      top: calc(100% - 14px);
+      left: 50%;
+      width: 62px;
+      height: 28px;
+      background: #d1d1d1;
+      border-radius: 0 0 15px 15px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      padding-bottom: 5px;
+      transform: translateX(-50%);
+      z-index: 2;
+      cursor: pointer;
+      border: none;
+      font-family: inherit;
+    }
+    .cal-cards-wrap:has(.cal-cards-expand):not(.expanded) .cal-reminders-list .cal-reminder-bar:nth-child(n+3) {
+      display: none;
+    }
+    .cal-cards-wrap.expanded .cal-cards-expand .date-chevron {
+      border-top: none;
+      border-bottom: 7px solid #8a8a8a;
+    }
+    #screen-calendar.mode-orange .cal-graph-glass .cal-cards-expand .date-chevron {
+      border-top-color: var(--cal-accent, #ea580c);
+    }
+    #screen-calendar.mode-orange .cal-graph-glass .cal-cards-expand.expanded .date-chevron {
+      border-bottom-color: var(--cal-accent, #ea580c);
+    }
+    .cal-graph-weekday {
+      flex: 1;
+      min-width: 0;
+      height: 16px;
+      background: transparent;
+      border: 1px solid rgba(0, 0, 0, 0.22);
+      border-radius: 999px;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.62rem;
+      font-weight: 400;
+      color: rgba(0, 0, 0, 0.52);
+      line-height: 1;
+      user-select: none;
+      cursor: pointer;
+      padding: 0;
+      font-family: inherit;
+      transition: background-color .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease;
+    }
+    .cal-graph-weekday.selected {
+      background: var(--cal-accent-gradient, #ea580c);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: var(--cal-accent-glow, 0 4px 12px rgba(234, 88, 12, 0.42));
+    }
+    .cal-graph-weekday.is-weekend:not(.selected) {
+      border-color: var(--cal-accent, #ea580c);
+      color: rgba(251, 146, 60, 0.92);
+    }
+    .cal-panel-orange.cal-reminders-panel:has(.cal-reminder-bar) {
+      margin-top: 0;
+    }
+    .cal-panel-orange .cal-reminder-bar {
+      background: #fff;
+    }
+    .cal-panel-orange .cal-reminder-bar-text {
+      color: #111;
+      text-shadow: none;
+    }
+    .cal-reminders-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .cal-reminders-list:empty {
+      display: none;
+    }
+    .cal-reminder-bar {
+      width: 100%;
+      height: auto;
+      min-height: 42px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: none;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 4px 12px 4px 4px;
+      overflow: visible;
+      box-sizing: border-box;
+      cursor: pointer;
+      position: relative;
+      z-index: 1;
+      transform: scale(1);
+      transition: transform .22s ease, margin .22s ease;
+    }
+    .cal-reminder-bar.selected {
+      transform: scale(1.025);
+      z-index: 2;
+      margin: -3px 0;
+    }
+    .cal-reminder-bar-time {
+      flex-shrink: 0;
+      height: 34px;
+      min-height: 34px;
+      align-self: flex-start;
+      padding: 0 10px;
+      min-width: 4.9rem;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.42rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+      background: var(--cal-accent-gradient, var(--cal-accent));
+      box-shadow: var(--cal-accent-glow);
+      border-radius: 13px;
+      line-height: 1;
+      position: relative;
+      z-index: 1;
+    }
+    .cal-reminder-bar-body {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 0 8px;
+    }
+    .cal-reminder-bar-text {
+      display: block;
+      padding: 0;
+      font-size: 1.1rem;
+      font-weight: 400;
+      color: #111;
+      line-height: 1.25;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+    .cal-reminder-bar-actions {
+      float: right;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 2px 8px;
+      shape-outside: margin-box;
+    }
+    .cal-reminder-bar.selected .cal-reminder-bar-actions {
+      display: inline-flex;
+    }
+    .cal-reminder-bar-action {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border: none;
+      background: transparent;
+      color: #111;
+      cursor: pointer;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cal-reminder-bar-action svg {
+      width: 17px;
+      height: 17px;
+      stroke-width: 2.2;
+    }
+    .cal-reminder-bar-action--volume svg {
+      width: 22px;
+      height: 22px;
+    }
+    .cal-reminder-bar-action--cross svg {
+      width: 20px;
+      height: 20px;
+    }
+    .cal-reminder-bar-action--cross path {
+      stroke-width: 2.85;
+    }
+    .cal-reminder-bar-action--pencil svg {
+      width: 20px;
+      height: 20px;
+    }
+    .cal-reminder-bar-action.is-muted {
+      opacity: 0.5;
+    }
+    #cal-panel-blue.cal-plate .empty-bar,
+    .cal-graph-glass.cal-plate .empty-bar.cal-add-bar {
+      background: transparent;
+      color: #111;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    .cal-add-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      flex-shrink: 0;
+      min-height: 42px;
+    }
+    .cal-add-anchor {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .cal-add-row .empty-bar.cal-add-bar {
+      flex: 0 0 auto;
+      width: auto;
+      min-width: 0;
+      padding: 0;
+    }
+    .cal-add-anchor .cal-panel-sound {
+      position: absolute;
+      left: 100%;
+      margin-left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+    .cal-panel-sound {
+      flex-shrink: 0;
+      width: 32px;
+      height: 42px;
+      margin: 0;
+      border: none;
+      background: transparent;
+      color: #111;
+      cursor: pointer;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cal-add-anchor .cal-panel-sound:active { transform: translateY(-50%) scale(.94); }
+    .cal-panel-sound:active { transform: scale(.94); }
+    .cal-panel-sound.is-silent { color: #9a9a9a; }
+    .cal-panel-sound svg {
+      width: 24px;
+      height: 24px;
+      display: block;
+    }
+    .cal-panel-orange .cal-add-bar {
+      display: flex;
+    }
+    .empty-bar {
+      width: 100%;
+      height: 42px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #111;
+      font-size: 1.1rem;
+      font-weight: 400;
+      line-height: 1;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      padding: 0;
+    }
+    .cal-create-schedule {
+      display: none;
+      width: 100%;
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0 14px;
+      height: 42px;
+      line-height: 42px;
+      background: none;
+      border: none;
+      color: #e8703a;
+      font-size: 1.1rem;
+      font-weight: 400;
+      text-align: center;
+      cursor: pointer;
+      font-family: inherit;
+      flex-shrink: 0;
+    }
+    #screen-calendar.mode-orange .cal-dots-row {
+      margin-bottom: 14px;
+    }
+    #screen-calendar.mode-orange .cal-create-schedule {
+      display: block;
+      margin-bottom: 14px;
+    }
+    #screen-calendar.mode-orange #cal-reminders-section:has(.cal-graph-wrap) {
+      margin-top: 0;
+      padding-top: 0;
+    }
+    #screen-calendar.mode-orange #cal-reminders-section:not(:has(.cal-graph-wrap)) {
+      display: none;
+    }
+    #screen-calendar:not(.mode-orange) .cal-graphs-root {
+      display: none !important;
+    }
+    #screen-calendar.mode-orange #cal-panel-blue {
+      display: none !important;
+    }
+  /* --- Ввод заметки на экране календаря (screen-2-variant 1.4) --- */
+    .cal-note-compose {
+      display: none;
+      margin: 0 14px 12px;
+      flex: 0 0 auto;
+      flex-shrink: 0;
+      flex-direction: column;
+      gap: 26px;
+    }
+    #screen-calendar.cal-note-active .cal-note-compose {
+      display: flex;
+      margin-top: 54px;
+      gap: 44px;
+    }
+    #screen-calendar.cal-note-active.cal-note-graph-name .cal-note-text-panel {
+      margin-top: -30px;
+    }
+    #screen-calendar.cal-note-active .cal-top-bar {
+      display: none !important;
+    }
+    #screen-calendar.cal-note-active .cal-header {
+      display: none !important;
+    }
+    #screen-calendar.cal-note-active .cal-weather-wrap,
+    #screen-calendar.cal-note-active .cal-day-big,
+    #screen-calendar.cal-note-active .cal-relative,
+    #screen-calendar.cal-note-active .cal-month {
+      display: none !important;
+    }
+    #screen-calendar.cal-note-active .date-bar-wrap,
+    #screen-calendar.cal-note-active #cal-dots,
+    #screen-calendar.cal-note-active #cal-reminders-section,
+    #screen-calendar.cal-note-active #cal-panel-blue,
+    #screen-calendar.cal-note-active .cal-graphs-root,
+    #screen-calendar.cal-note-active #cal-create-schedule,
+    #screen-calendar.cal-note-active .cal-spacer {
+      display: none !important;
+    }
+    .cal-note-time-panel {
+      flex-shrink: 0;
+      align-self: center;
+      width: min(330px, 92%);
+      background: transparent;
+      border-radius: 0;
+      padding: 0 14px;
+      box-sizing: border-box;
+      overflow: visible;
+      --cal-time-size: 4.25rem;
+      --cal-time-line: 0.82;
+      --cal-time-item-h: calc(var(--cal-time-size) * var(--cal-time-line));
+      --cal-drum-visible-slots: 3;
+      --cal-drum-view-h: calc(var(--cal-time-item-h) * var(--cal-drum-visible-slots));
+      --cal-drum-pad: calc((var(--cal-drum-view-h) - var(--cal-time-item-h)) / 2);
+      --cal-drum-col-w: 5.2rem;
+      --cal-drum-perspective: 340px;
+      --cal-drum-angle: 24deg;
+    }
+    .cal-drum-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      width: 100%;
+      overflow: visible;
+    }
+    .cal-drum-sep {
+      width: 3px;
+      height: var(--cal-drum-view-h);
+      background: linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.14) 22%,
+        rgba(255, 255, 255, 0.55) 50%,
+        rgba(255, 255, 255, 0.14) 78%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      border-radius: 2px;
+      flex-shrink: 0;
+      margin: 0 14px;
+    }
+    .cal-drum-wrap {
+      position: relative;
+      height: var(--cal-drum-view-h);
+      overflow: hidden;
+      flex: 0 0 auto;
+      font-size: var(--cal-time-size);
+      width: var(--cal-drum-col-w);
+      min-width: var(--cal-drum-col-w);
+      padding: 0;
+      box-sizing: content-box;
+      perspective: var(--cal-drum-perspective);
+      perspective-origin: 50% 50%;
+    }
+    .cal-drum-wrap--hours .drum-item,
+    .cal-drum-wrap--minutes .drum-item { padding: 0; }
+    .cal-drum-wrap::before,
+    .cal-drum-wrap::after {
+      display: block;
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 34%;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .cal-drum-wrap::before {
+      top: 0;
+      background: linear-gradient(to bottom, #1a1a1a 0%, rgba(26, 26, 26, 0.72) 45%, transparent 100%);
+    }
+    .cal-drum-wrap::after {
+      bottom: 0;
+      background: linear-gradient(to top, #1a1a1a 0%, rgba(26, 26, 26, 0.72) 45%, transparent 100%);
+    }
+    .cal-drum-highlight { display: none; }
+    .cal-drum-col {
+      height: var(--cal-drum-view-h);
+      width: 100%;
+      margin: 0;
+      overflow-y: auto;
+      overflow-x: clip;
+      scroll-snap-type: y mandatory;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      transform-style: preserve-3d;
+    }
+    .cal-drum-col::-webkit-scrollbar { display: none; }
+    .cal-drum-col .drum-spacer--cal {
+      height: var(--cal-drum-pad);
+      flex-shrink: 0;
+    }
+    .cal-drum-col .drum-item {
+      height: var(--cal-time-item-h);
+      min-width: 100%;
+      font-size: var(--cal-time-size);
+      font-weight: 300;
+      line-height: var(--cal-time-line);
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: 'tnum' 1;
+      color: #fff;
+      opacity: 0.35;
+      white-space: nowrap;
+      width: 100%;
+      justify-content: center;
+      text-align: center;
+      box-sizing: border-box;
+      overflow: visible;
+      transform-origin: center center;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      will-change: transform, opacity;
+    }
+    .cal-drum-col .drum-item.selected {
+      opacity: 1;
+      font-weight: 300;
+    }
+    .cal-note-text-panel,
+    .cal-note-graph-name-panel {
+      flex: 0 0 auto;
+      border-radius: 24px;
+      padding: 14px;
+      box-sizing: border-box;
+      overflow: hidden;
+      background: #d1d1d1;
+      border: none;
+      box-shadow: none;
+    }
+    .cal-note-graph-name-panel {
+      display: none;
+    }
+    #screen-calendar.cal-note-active.cal-note-graph-name .cal-note-graph-name-panel {
+      display: block;
+    }
+    .cal-note-graph-name-wrap {
+      width: 100%;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: none;
+      overflow: hidden;
+    }
+    .cal-note-graph-name-input {
+      width: 100%;
+      box-sizing: border-box;
+      background: transparent;
+      border: none;
+      border-radius: 16px;
+      padding: 12px 16px;
+      font-size: 1.05rem;
+      font-weight: 400;
+      color: #111;
+      font-family: inherit;
+      line-height: 1.35;
+      display: block;
+    }
+    .cal-note-graph-name-input::placeholder { color: #ababab; }
+    .cal-note-graph-name-input:focus { outline: none; }
+    .cal-note-input-wrap {
+      position: relative;
+      width: 100%;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: none;
+      overflow: hidden;
+    }
+    .cal-note-input {
+      width: 100%;
+      min-height: 0;
+      height: auto;
+      background: transparent;
+      border: none;
+      border-radius: 16px;
+      padding: 12px 40px 12px 16px;
+      font-size: 1.05rem;
+      font-weight: 400;
+      color: #111;
+      box-shadow: none;
+      font-family: inherit;
+      resize: none;
+      line-height: 1.35;
+      display: block;
+      box-sizing: border-box;
+      overflow: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .cal-note-input::-webkit-scrollbar { display: none; }
+    .cal-note-input::placeholder { color: #ababab; }
+    .cal-note-input:focus { outline: none; }
+    .cal-note-action {
+      position: absolute;
+      right: 8px;
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      color: #8a8a8a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      border-radius: 8px;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cal-note-action:active { color: #333; transform: scale(.94); }
+    .cal-note-action svg { width: 22px; height: 22px; stroke-width: 2.25; }
+    .cal-note-cancel { top: 6px; }
+    .cal-note-save { bottom: 6px; color: var(--cal-accent, #2563eb); }
+    #cal-note-kb {
+      display: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 8px 8px 14px;
+      background: #1a1a1a;
+      border-top: 1px solid rgba(255,255,255,.08);
+      z-index: 20;
+      box-sizing: border-box;
+    }
+    #screen-calendar.use-native-kb #cal-note-kb { display: none !important; }
+    #screen-calendar.cal-note-active:not(.use-native-kb) #cal-note-kb { display: block; }
+    #screen-calendar.cal-note-active:not(.use-native-kb) .cal-flow-body {
+      padding-bottom: 210px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #000));
+      box-shadow: 0 8px 24px var(--accent-glow);
+    }
+    .btn-primary:active { transform: scale(.97); }
+    .schedule-slot.active { border-color: var(--accent); background: var(--accent-dim); }
+    .keyboard-key:active { background: #334155; transform: scale(.95); }
+  </style>
+</head>
+<body class="flex items-center justify-center p-0 sm:p-4 font-sans text-slate-100">
+  <script>
+    if (window.Capacitor || /Android|iPhone|iPad/i.test(navigator.userAgent)) {
+      document.documentElement.classList.add('native-app');
+    }
+  </script>
+
+  <div id="app" class="phone-frame relative bg-[#141414] rounded-none sm:rounded-[2.5rem] overflow-hidden flex flex-col mode-blue">
+
+    <!-- ===== ОНБОРДИНГ 1: Язык (макет screen-1-lang) — ВРЕМЕННО СКРЫТ, см. ЗАМЕТКА_ЭКРАН_ЯЗЫК.txt ===== -->
+    <section id="screen-lang" class="screen flex-col h-full onboard-dark fade-in">
+      <div class="status-bar flex items-center justify-between shrink-0">
+        <span id="status-time" class="live-time">2:26</span>
+        <div class="status-bar-icons flex items-center gap-1.5">
+          <svg width="14" height="9" viewBox="0 0 18 12" fill="none"><rect x="1" y="8" width="3" height="3" rx=".5" fill="#fff"/><rect x="6" y="5" width="3" height="6" rx=".5" fill="#fff"/><rect x="11" y="2" width="3" height="9" rx=".5" fill="#fff"/><rect x="16" y="0" width="2" height="11" rx=".5" fill="#fff"/></svg>
+          <svg width="20" height="10" viewBox="0 0 26 13" fill="none"><rect x=".5" y=".5" width="22" height="12" rx="3" stroke="#fff" stroke-opacity=".5"/><rect x="2" y="2" width="17" height="9" rx="2" fill="#4cd964"/></svg>
+        </div>
+      </div>
+
+      <div class="lang-screen-body">
+        <div class="lang-screen-stack">
+          <h1 class="lang-title">Выберите язык</h1>
+
+          <div class="flex flex-col items-center gap-6">
+            <div class="lang-row flag-option" data-lang="en">
+              <span class="lang-code" data-code="en">En</span>
+              <button type="button" class="flag-square" data-lang="en" aria-label="English">
+                <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+                  <clipPath id="clip-en"><rect width="60" height="60" rx="18" ry="18"/></clipPath>
+                  <g clip-path="url(#clip-en)">
+                    <rect width="60" height="60" fill="#012169"/>
+                    <path d="M0,0 L60,60 M60,0 L0,60" stroke="#fff" stroke-width="10"/>
+                    <path d="M0,0 L60,60 M60,0 L0,60" stroke="#C8102E" stroke-width="6"/>
+                    <path d="M30,0 V60 M0,30 H60" stroke="#fff" stroke-width="16"/>
+                    <path d="M30,0 V60 M0,30 H60" stroke="#C8102E" stroke-width="10"/>
+                  </g>
+                </svg>
+              </button>
+            </div>
+            <div class="lang-row flag-option" data-lang="ru">
+              <span class="lang-code" data-code="ru">Py</span>
+              <button type="button" class="flag-square" data-lang="ru" aria-label="Русский">
+                <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+                  <clipPath id="clip-ru"><rect width="60" height="60" rx="18" ry="18"/></clipPath>
+                  <g clip-path="url(#clip-ru)">
+                    <rect width="60" height="20" fill="#fff"/>
+                    <rect y="20" width="60" height="20" fill="#0039A6"/>
+                    <rect y="40" width="60" height="20" fill="#D52B1E"/>
+                  </g>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" id="btn-lang-next" class="btn-dalee" disabled>далее</button>
+        </div>
+      </div>
+
+      <p class="text-center text-[10px] text-white/25 pb-3 shrink-0">сборка 153</p>
+    </section>
+
+    <!-- ===== ЭКРАН 1: Календарь «Помни» ===== -->
+    <section id="screen-calendar" class="screen flex-col h-full fade-in cal-accent-blue">
+      <div id="cal-year-pattern" class="cal-year-pattern" aria-hidden="true"></div>
+      <div class="status-bar flex items-center justify-between shrink-0">
+        <span class="live-time">2:26</span>
+        <div class="status-bar-icons flex items-center gap-1.5">
+          <svg width="14" height="9" viewBox="0 0 18 12" fill="none"><rect x="1" y="8" width="3" height="3" rx=".5" fill="#fff"/><rect x="6" y="5" width="3" height="6" rx=".5" fill="#fff"/><rect x="11" y="2" width="3" height="9" rx=".5" fill="#fff"/><rect x="16" y="0" width="2" height="11" rx=".5" fill="#fff"/></svg>
+          <svg width="20" height="10" viewBox="0 0 26 13" fill="none"><rect x=".5" y=".5" width="22" height="12" rx="3" stroke="#fff" stroke-opacity=".5"/><rect x="2" y="2" width="17" height="9" rx="2" fill="#4cd964"/></svg>
+        </div>
+      </div>
+
+      <div class="cal-top-bar shrink-0">
+        <div></div>
+        <button type="button" id="mode-toggle" class="mode-switch" aria-label="Переключить режим">
+          <span class="mode-switch-slider" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <div class="cal-header shrink-0 cal-swipe-zone">
+        <div class="cal-header-panel cal-surface-bulge">
+          <div class="cal-date-center">
+            <div class="cal-date-top">
+              <div class="cal-weather-wrap">
+                <div id="cal-weather-icon" class="shrink-0">
+                  <svg width="48" height="40" viewBox="0 0 48 40" aria-hidden="true"><circle cx="35" cy="13" r="10" fill="#F9C848"/><circle cx="19" cy="24" r="11" fill="#fff"/><circle cx="29" cy="27" r="8" fill="#fff"/></svg>
+                </div>
+                <span id="cal-weather-temp" class="cal-weather-temp">9°</span>
+              </div>
+              <span id="cal-day-num" class="cal-day-big">10</span>
+              <span id="cal-relative-label" class="cal-relative">сегодня</span>
+            </div>
+            <div id="cal-month-name" class="cal-month">июня</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="date-bar-wrap shrink-0">
+        <div class="date-bar-shell cal-plate">
+          <div class="cal-month-tab">
+            <span id="cal-month-tab-text" class="cal-month-tab-text">июнь</span>
+          </div>
+          <div class="cal-days-viewport cal-swipe-zone">
+            <div id="cal-days">
+            <div class="cal-weekdays" aria-hidden="true">
+              <span class="cal-weekday">пн</span>
+              <span class="cal-weekday">вт</span>
+              <span class="cal-weekday">ср</span>
+              <span class="cal-weekday">чт</span>
+              <span class="cal-weekday">пт</span>
+              <span class="cal-weekday">сб</span>
+              <span class="cal-weekday">вс</span>
+            </div>
+            <div id="cal-days-row" class="cal-days-row"></div>
+            <div id="cal-days-extra" class="cal-days-extra">
+              <div id="cal-days-extra-inner" class="cal-days-extra-inner"></div>
+            </div>
+            </div>
+          </div>
+          <button type="button" id="cal-tab" class="date-tab-indicator" aria-label="Показать весь месяц">
+            <div class="date-chevron"></div>
+          </button>
+        </div>
+      </div>
+
+      <div id="cal-dots" class="cal-dots-row shrink-0" aria-hidden="true">
+        <span class="dot"></span><span class="dot"></span><span class="dot active"></span><span class="dot"></span><span class="dot"></span>
+      </div>
+
+      <div class="cal-flow-body">
+      <button type="button" id="cal-create-schedule" class="cal-create-schedule">создать график</button>
+
+      <div id="cal-reminders-section" class="cal-reminders-section shrink-0">
+        <div id="cal-blue-cards-wrap" class="cal-cards-wrap">
+          <div id="cal-panel-blue" class="cal-reminders-panel cal-plate" data-cal-mode="1">
+            <div class="cal-add-row">
+              <span class="cal-add-anchor">
+                <button type="button" id="btn-cal-empty" class="empty-bar cal-add-bar">добавить</button>
+                <button type="button" id="btn-cal-blue-sound" class="cal-panel-sound" aria-label="Со звуком"></button>
+              </span>
+            </div>
+            <div id="cal-reminders-list-blue" class="cal-reminders-list"></div>
+          </div>
+        </div>
+        <div id="cal-graphs-root" class="cal-graphs-root"></div>
+      </div>
+
+      <!-- ЭКРАН 2: форма напоминания (после «пусто») -->
+      <div id="cal-note-compose" class="cal-note-compose">
+        <div class="cal-note-time-panel">
+          <div class="cal-drum-row">
+            <div class="cal-drum-wrap cal-drum-wrap--hours">
+              <div class="cal-drum-highlight"></div>
+              <div id="cal-drum-hours" class="drum-col cal-drum-col"></div>
+            </div>
+            <span class="cal-drum-sep" aria-hidden="true"></span>
+            <div class="cal-drum-wrap cal-drum-wrap--minutes">
+              <div class="cal-drum-highlight"></div>
+              <div id="cal-drum-minutes" class="drum-col cal-drum-col"></div>
+            </div>
+          </div>
+        </div>
+        <div id="cal-note-graph-name-panel" class="cal-note-graph-name-panel cal-plate">
+          <div class="cal-note-graph-name-wrap">
+            <input type="text" id="cal-note-graph-name" class="cal-note-graph-name-input" placeholder="название графика" maxlength="40" lang="ru" autocomplete="off">
+          </div>
+        </div>
+        <div class="cal-note-text-panel cal-plate">
+          <div class="cal-note-input-wrap">
+            <textarea id="cal-note-input" class="cal-note-input" rows="3" placeholder="Текст напоминания" lang="ru" autocomplete="off" enterkeyhint="done" inputmode="text"></textarea>
+            <button type="button" class="cal-note-action cal-note-cancel cal-note-cancel-btn" aria-label="Отмена">
+              <i data-lucide="x"></i>
+            </button>
+            <button type="button" class="cal-note-action cal-note-save cal-note-save-btn" aria-label="Сохранить">
+              <i data-lucide="check"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="cal-spacer flex-1 min-h-0"></div>
+      </div>
+
+      <div id="cal-note-kb" aria-hidden="true">
+        <div id="cal-vkboard" class="space-y-1 text-sm"></div>
+      </div>
+    </section>
+
+    <!-- Скрытые слайдеры звука (для сохранения данных, экран позже) -->
+    <div class="hidden" aria-hidden="true">
+      <input type="range" id="vol-ring" min="0" max="100" value="70">
+      <input type="range" id="vol-sms" min="0" max="100" value="50">
+      <input type="range" id="vol-alarm" min="0" max="100" value="90">
+      <span id="vol-ring-val"></span><span id="vol-sms-val"></span><span id="vol-alarm-val"></span>
+    </div>
+
+    <!-- ===== ОНБОРДИНГ 3: Имя ===== -->
+    <section id="screen-name" class="screen flex-col h-full fade-in">
+      <div class="flex-1 flex flex-col items-center justify-center px-8 gap-8">
+        <div class="w-20 h-20 rounded-3xl accent-soft flex items-center justify-center">
+          <i data-lucide="user" class="w-10 h-10 accent-text"></i>
+        </div>
+        <h1 class="text-2xl font-bold text-center">Как вас зовут?</h1>
+        <input type="text" id="user-name" placeholder="Введите ваше имя" maxlength="30"
+          class="w-full px-5 py-4 rounded-2xl bg-card border border-slate-700 text-lg focus:outline-none focus:border-blue-500 transition-colors text-center">
+      </div>
+      <div class="p-6 pb-10">
+        <button type="button" id="btn-finish-onboarding" class="btn-primary w-full py-4 rounded-2xl text-white font-semibold text-lg transition-transform">
+          Далее
+        </button>
+      </div>
+    </section>
+
+    <!-- ===== ГЛАВНЫЙ ЭКРАН ===== -->
+    <section id="screen-main" class="screen flex-col h-full">
+      <!-- Шапка: погода + дата -->
+      <header class="px-5 pt-12 pb-3 shrink-0">
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-3">
+            <div id="weather-icon" class="weather-icon text-4xl">☀️</div>
+            <div>
+              <div id="weather-temp" class="text-3xl font-bold leading-none">10°</div>
+              <div id="weather-label" class="text-xs text-slate-400 mt-0.5">Солнечно</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div id="header-date" class="text-lg font-semibold">Пн 10 окт</div>
+            <div id="header-greeting" class="text-sm text-slate-400">Доброе утро</div>
+          </div>
+        </div>
+        <!-- Полоска дней -->
+        <div id="date-scroll" class="date-scroll flex gap-2 overflow-x-auto pb-1 -mx-1 px-1"></div>
+      </header>
+
+      <!-- Переключатель режимов -->
+      <div class="px-5 mb-3 shrink-0">
+        <div class="flex bg-card rounded-2xl p-1 gap-1">
+          <button type="button" id="btn-mode1" class="flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all accent-bg text-white">
+            Режим 1
+          </button>
+          <button type="button" id="btn-mode2" class="flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-400 hover:text-slate-200">
+            Режим 2
+          </button>
+        </div>
+      </div>
+
+      <!-- Блок 1: Расписание -->
+      <div class="px-5 mb-3 shrink-0">
+        <div class="flex items-center justify-between mb-2">
+          <h2 id="schedule-title" class="text-sm font-semibold text-slate-400 uppercase tracking-wide">Расписание</h2>
+          <button type="button" id="btn-add-entry" class="flex items-center gap-1 text-sm accent-text font-medium">
+            <i data-lucide="plus" class="w-4 h-4"></i> Добавить
+          </button>
+        </div>
+        <div id="schedule-list" class="bg-card rounded-2xl overflow-hidden divide-y divide-slate-800/80 max-h-[200px] overflow-y-auto"></div>
+      </div>
+
+      <!-- Блок 2: Записи -->
+      <div class="flex-1 px-5 pb-28 min-h-0 flex flex-col">
+        <div class="flex items-center justify-between mb-2 shrink-0">
+          <h2 class="text-sm font-semibold text-slate-400 uppercase tracking-wide">Место для записи</h2>
+          <button type="button" id="btn-toggle-entries" class="p-1.5 rounded-lg bg-card2 text-slate-400 hover:text-white transition-colors" title="Развернуть записи">
+            <i data-lucide="chevrons-up" class="w-4 h-4" id="entries-chevron"></i>
+          </button>
+        </div>
+        <div id="entries-panel" class="entries-panel collapsed flex-1 bg-card rounded-2xl overflow-hidden flex flex-col">
+          <div id="entries-list" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
+          <div id="entries-empty" class="flex-1 flex flex-col items-center justify-center text-slate-500 p-6 text-center">
+            <i data-lucide="notebook-pen" class="w-10 h-10 mb-3 opacity-40"></i>
+            <p class="text-sm">Нажмите «Добавить», чтобы создать запись</p>
+          </div>
+        </div>
+        <p id="collapse-hint" class="hidden text-xs text-slate-500 text-center mt-2">Нажать на кнопку, чтобы свернуть записи</p>
+      </div>
+    </section>
+
+    <!-- ===== ЭКРАН ДОБАВЛЕНИЯ ЗАПИСИ ===== -->
+    <section id="screen-add" class="screen flex-col h-full fade-in">
+      <div class="flex items-center gap-3 px-5 pt-12 pb-4 shrink-0">
+        <button type="button" id="btn-add-back" class="p-2 rounded-xl bg-card2">
+          <i data-lucide="arrow-left" class="w-5 h-5"></i>
+        </button>
+        <h1 class="text-xl font-bold flex-1">Новая запись</h1>
+      </div>
+
+      <div class="px-5 mb-4">
+        <p class="text-sm text-slate-400 mb-3 text-center">Выберите время — цифры крутятся как барабан будильника</p>
+        <div class="bg-card rounded-2xl p-4">
+          <div class="flex items-center justify-center gap-1">
+            <div class="drum-wrap flex-1">
+              <div class="drum-highlight"></div>
+              <div id="drum-hours" class="drum-col"></div>
+            </div>
+            <span class="text-3xl font-bold text-slate-500 pb-1">:</span>
+            <div class="drum-wrap flex-1">
+              <div class="drum-highlight"></div>
+              <div id="drum-minutes" class="drum-col"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 mb-3 shrink-0">
+        <label class="text-sm text-slate-400 mb-2 block">Текст записи</label>
+        <textarea id="entry-text" rows="3" placeholder="О чём нужно напомнить?"
+          class="w-full px-4 py-3 rounded-2xl bg-card border border-slate-700 focus:outline-none focus:border-blue-500 resize-none text-base"></textarea>
+      </div>
+
+      <!-- Виртуальная клавиатура -->
+      <div class="flex-1 px-3 pb-4 flex flex-col justify-end min-h-0">
+        <div id="vkboard" class="space-y-1 text-sm"></div>
+      </div>
+
+      <div class="p-5 pb-8 shrink-0">
+        <button type="button" id="btn-save-entry" class="btn-primary w-full py-4 rounded-2xl text-white font-semibold text-lg">
+          Сохранить
+        </button>
+      </div>
+    </section>
+
+    <!-- ===== НИЖНИЙ ВИДЖЕТ АКТИВНОЙ ЗАДАЧИ ===== -->
+    <div id="bottom-widget" class="bottom-widget absolute left-0 right-0 z-30 px-4 pb-2 pt-2">
+      <div class="bg-card/95 backdrop-blur-xl rounded-2xl border border-slate-700/50 shadow-2xl p-3 flex items-center gap-3">
+        <div id="widget-time" class="accent-bg text-white font-bold text-sm px-3 py-2 rounded-xl shrink-0 min-w-[58px] text-center">
+          08:25
+        </div>
+        <p id="widget-text" class="flex-1 text-sm truncate text-slate-200">Текст задачи</p>
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" id="widget-mute" class="p-2 rounded-xl hover:bg-slate-700/50 transition-colors" title="Без звука">
+            <i data-lucide="volume-2" class="w-5 h-5"></i>
+          </button>
+          <button type="button" id="widget-play" class="p-2 rounded-xl hover:bg-slate-700/50 transition-colors" title="Пауза">
+            <i data-lucide="pause" class="w-5 h-5"></i>
+          </button>
+          <button type="button" id="widget-close" class="p-2 rounded-xl hover:bg-red-500/20 text-red-400 transition-colors" title="Закрыть">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="phone-nav-bar" aria-hidden="true">
+      <button type="button" class="phone-nav-btn" tabindex="-1" aria-label="Назад">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 6l-6 6 6 6" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button type="button" class="phone-nav-btn" tabindex="-1" aria-label="Домой">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="7" stroke="#fff" stroke-width="2.2"/></svg>
+      </button>
+      <button type="button" class="phone-nav-btn" tabindex="-1" aria-label="Недавние приложения">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5" stroke="#fff" stroke-width="2.2"/></svg>
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+/* ===== Помни — логика приложения ===== */
+
+const STORAGE_KEY = 'pomni_app_data';
+const APP_VERSION = 345;
+const BLUE_EXPAND_MIN_REMINDERS = 2;
+const CAL_ALERT_MODES = ['ring', 'silent'];
+const CAL_ALERT_MODE_LABELS = {
+  ring: 'Со звуком',
+  silent: 'Без звука и вибрации',
+};
+const GRAPH_EXPAND_MIN_REMINDERS = 3;
+const GRAPH_COLLAPSED_VISIBLE_TILES = 2;
+const GRAPH_WEEKDAY_LABELS = ['пн', 'вт', 'ср', 'чт', 'пт', 'сб', 'вс'];
+/** ВРЕМЕННО: экран выбора языка отключён — сразу календарь. Вернуть true → см. ЗАМЕТКА_ЭКРАН_ЯЗЫК.txt */
+const LANG_SCREEN_ENABLED = false;
+const USE_NATIVE_MOBILE_KEYBOARD = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+const WEATHER = [
+  { icon: '☀️', temp: 18, label: 'Солнечно' },
+  { icon: '⛅', temp: 14, label: 'Переменная облачность' },
+  { icon: '☁️', temp: 10, label: 'Облачно' },
+  { icon: '🌧️', temp: 7, label: 'Дождь' },
+];
+
+const RU_DAYS = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+const RU_MONTHS = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+const RU_MONTHS_FULL = ['Января','Февраля','Марта','Апреля','Мая','Июня','Июля','Августа','Сентября','Октября','Ноября','Декабря'];
+const RU_MONTHS_NOM = ['янв','фев','мар','апр','май','июнь','июл','авг','сен','окт','ноя','дек'];
+
+const RU_KEYBOARD = [
+  ['й','ц','у','к','е','н','г','ш','щ','з'],
+  ['ф','ы','в','а','п','р','о','л','д','ж'],
+  ['я','ч','с','м','и','т','ь','б','ю','.'],
+  ['⌫','пробел','↵'],
+];
+
+let state = loadState();
+let weatherCache = null;
+if (state.weatherData?.dates) weatherCache = state.weatherData;
+
+function defaultState() {
+  return {
+    onboarded: false,
+    lang: null,
+    langSelected: false,
+    calendarMode: 1,
+    calendarExpanded: false,
+    calendarNoteOpen: false,
+    calendarNoteText: '',
+    calendarNoteTime: '',
+    selectedDayOffset: 0,
+    viewDayOffset: 0,
+    volumes: { ring: 70, sms: 50, alarm: 90 },
+    userName: '',
+    mode: 1,
+    entriesExpanded: false,
+    entries: [],
+    selectedCalReminderId: null,
+    editingCalReminderId: null,
+    calendarNoteGraphIndex: null,
+    calendarNoteNewGraph: false,
+    calendarNoteGraphName: '',
+    graphNames: {},
+    graphSelectedWeekdays: {},
+    cardsExpanded: {},
+    panelAlertModes: {},
+    activeTaskId: null,
+    widgetMuted: false,
+    widgetPaused: false,
+    weatherData: null,
+    weatherUpdatedAt: 0,
+    weatherLat: null,
+    weatherLon: null,
+  };
+}
+
+function loadState() {
+  try {
+    if (localStorage.getItem('pomni_build') !== String(APP_VERSION)) {
+      localStorage.setItem('pomni_build', String(APP_VERSION));
+      localStorage.removeItem(STORAGE_KEY);
+      return defaultState();
+    }
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    const merged = { ...defaultState(), ...parsed };
+    if (parsed.viewDayOffset === undefined) merged.viewDayOffset = merged.selectedDayOffset;
+    merged.calendarNoteOpen = false;
+    if (Array.isArray(merged.entries)) {
+      merged.entries = merged.entries.map(entry => {
+        const calMode = entry.calMode ?? (entry.slot ? 2 : 1);
+        return {
+          ...entry,
+          calMode,
+          graphIndex: calMode === 2 ? (entry.graphIndex ?? 1) : entry.graphIndex,
+          alertMode: normalizeEntryAlertMode(entry),
+        };
+      });
+    }
+    if (!merged.graphSelectedWeekdays || typeof merged.graphSelectedWeekdays !== 'object') {
+      merged.graphSelectedWeekdays = {};
+    } else {
+      Object.keys(merged.graphSelectedWeekdays).forEach(key => {
+        const value = merged.graphSelectedWeekdays[key];
+        if (Number.isInteger(value)) merged.graphSelectedWeekdays[key] = [value];
+        else if (!Array.isArray(value)) delete merged.graphSelectedWeekdays[key];
+      });
+    }
+    if (!merged.cardsExpanded || typeof merged.cardsExpanded !== 'object') {
+      merged.cardsExpanded = {};
+    }
+    if (!merged.panelAlertModes || typeof merged.panelAlertModes !== 'object') {
+      merged.panelAlertModes = {};
+    }
+    return merged;
+  } catch {
+    return defaultState();
+  }
+}
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, calendarNoteOpen: false }));
+}
+
+/* --- Навигация: 2 экрана (активные) ---
+   1. screen-calendar — календарь «Помни»
+   2. screen-calendar + cal-note-active — текст напоминания (после «пусто»)
+
+   Экран языка (screen-lang) временно скрыт — см. LANG_SCREEN_ENABLED и ЗАМЕТКА_ЭКРАН_ЯЗЫК.txt
+*/
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById(id);
+  const app = document.getElementById('app');
+  if (app) app.style.background = id === 'screen-calendar' ? '#1a1a1a' : '#141414';
+  if (el) {
+    el.classList.add('active');
+    el.classList.remove('fade-in');
+    void el.offsetWidth;
+    el.classList.add('fade-in');
+  }
+  if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
+function showCalendarScreen() {
+  state.calendarNoteOpen = false;
+  saveState();
+  showScreen('screen-calendar');
+  initCalendar();
+  updateCalendarNoteUI();
+}
+
+function goToCalendar() {
+  if (!state.langSelected || !state.lang) return;
+  state.calendarMode = 1;
+  state.calendarExpanded = false;
+  state.calendarNoteOpen = false;
+  state.selectedDayOffset = 0;
+  state.viewDayOffset = 0;
+  saveState();
+  showCalendarScreen();
+}
+window.goToCalendar = goToCalendar;
+
+function ensureDefaultLang() {
+  if (!state.lang) state.lang = 'ru';
+  if (!state.langSelected) state.langSelected = true;
+  saveState();
+}
+
+function resolveInitialScreen() {
+  state.calendarNoteOpen = false;
+  if (!LANG_SCREEN_ENABLED) {
+    ensureDefaultLang();
+    showCalendarScreen();
+    return;
+  }
+  if (state.langSelected && state.lang) {
+    showCalendarScreen();
+  } else {
+    showScreen('screen-lang');
+    updateLangNextButton();
+  }
+}
+
+function initNavigation() {
+  document.querySelectorAll('[data-next]').forEach(btn => {
+    btn.addEventListener('click', () => showScreen(btn.dataset.next));
+  });
+
+  document.getElementById('btn-finish-onboarding').addEventListener('click', () => {
+    const name = document.getElementById('user-name').value.trim();
+    state.userName = name || 'Друг';
+    state.onboarded = true;
+    saveState();
+    renderMain();
+    showScreen('screen-main');
+  });
+}
+
+/* --- Онбординг: язык --- */
+function updateLangNextButton() {
+  const btn = document.getElementById('btn-lang-next');
+  if (!btn) return;
+  btn.disabled = !(state.langSelected && state.lang);
+}
+
+function setLang(lang) {
+  state.lang = lang;
+  state.langSelected = true;
+  saveState();
+
+  document.querySelectorAll('.flag-option').forEach(opt => {
+    const isSelected = opt.dataset.lang === lang;
+    opt.querySelector('.flag-square').classList.toggle('dimmed', !isSelected);
+    opt.querySelector('.lang-code').classList.toggle('selected', isSelected);
+  });
+  updateLangNextButton();
+}
+
+function initLang() {
+  document.querySelectorAll('.flag-square').forEach(flag => {
+    flag.addEventListener('click', () => setLang(flag.dataset.lang));
+  });
+
+  document.getElementById('btn-lang-next').addEventListener('click', goToCalendar);
+
+  if (state.langSelected && state.lang) setLang(state.lang);
+  else updateLangNextButton();
+}
+
+/* --- Календарь (экраны 2 и 6) --- */
+const WEATHER_SUN = '#F9C848';
+const WEATHER_SVG = {
+  clear: `<svg width="48" height="40" viewBox="0 0 48 40" aria-hidden="true"><circle cx="24" cy="20" r="11" fill="${WEATHER_SUN}"/></svg>`,
+  partly: `<svg width="48" height="40" viewBox="0 0 48 40" aria-hidden="true"><circle cx="35" cy="13" r="10" fill="${WEATHER_SUN}"/><circle cx="19" cy="24" r="11" fill="#fff"/><circle cx="29" cy="27" r="8" fill="#fff"/></svg>`,
+  cloudy: `<svg width="48" height="40" viewBox="0 0 48 40" aria-hidden="true"><circle cx="21" cy="22" r="12" fill="#fff"/><circle cx="33" cy="26" r="9" fill="#fff"/><circle cx="35" cy="14" r="6" fill="#fff"/></svg>`,
+  rain: `<svg width="48" height="40" viewBox="0 0 48 40" aria-hidden="true"><circle cx="21" cy="18" r="12" fill="#fff"/><circle cx="33" cy="22" r="9" fill="#fff"/><circle cx="35" cy="11" r="6" fill="#fff"/><path d="M15 31v7M24 29v9M33 31v7" stroke="#2e90ff" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+  snow: `<svg width="48" height="40" viewBox="0 0 48 40" aria-hidden="true"><circle cx="21" cy="18" r="12" fill="#fff"/><circle cx="33" cy="22" r="9" fill="#fff"/><circle cx="35" cy="11" r="6" fill="#fff"/><circle cx="17" cy="33" r="2" fill="#2e90ff"/><circle cx="24" cy="35" r="2" fill="#2e90ff"/><circle cx="31" cy="33" r="2" fill="#2e90ff"/></svg>`,
+};
+
+function weatherFromCode(code) {
+  if (code === 0) return { svg: WEATHER_SVG.clear, tempOffset: 0 };
+  if (code <= 3) return { svg: WEATHER_SVG.partly, tempOffset: -1 };
+  if (code <= 48) return { svg: WEATHER_SVG.cloudy, tempOffset: -2 };
+  if (code <= 67) return { svg: WEATHER_SVG.rain, tempOffset: -4 };
+  if (code <= 77) return { svg: WEATHER_SVG.snow, tempOffset: -6 };
+  if (code <= 82) return { svg: WEATHER_SVG.rain, tempOffset: -3 };
+  return { svg: WEATHER_SVG.cloudy, tempOffset: -2 };
+}
+
+function getToday() {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
+
+function getCalendarDate() {
+  const d = getToday();
+  d.setDate(d.getDate() + state.selectedDayOffset);
+  return d;
+}
+
+function getViewDate() {
+  const d = getToday();
+  d.setDate(d.getDate() + state.viewDayOffset);
+  return d;
+}
+
+function pluralDays(n) {
+  const abs = Math.abs(n);
+  const mod10 = abs % 10;
+  const mod100 = abs % 100;
+  if (mod100 >= 11 && mod100 <= 14) return 'дней';
+  if (mod10 === 1) return 'день';
+  if (mod10 >= 2 && mod10 <= 4) return 'дня';
+  return 'дней';
+}
+
+function getRelativeLabel(offset) {
+  if (offset === 0) return 'сегодня';
+  if (offset === 1) return 'завтра';
+  if (offset === -1) return 'вчера';
+  if (offset > 0) return `через ${offset} ${pluralDays(offset)}`;
+  return `${Math.abs(offset)} ${pluralDays(offset)} назад`;
+}
+
+function localDayKey(d = getToday()) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function setWeatherLoading(on) {
+  document.querySelector('.cal-weather-wrap')?.classList.toggle('cal-weather-loading', !!on);
+}
+
+function saveWeatherCacheToState() {
+  if (!weatherCache) return;
+  state.weatherData = weatherCache;
+  state.weatherUpdatedAt = Date.now();
+  saveState();
+}
+
+function getWeatherForOffset(offset) {
+  if (weatherCache?.dates) {
+    const target = getToday();
+    target.setDate(target.getDate() + offset);
+    const idx = weatherCache.dates.indexOf(localDayKey(target));
+    if (idx >= 0) {
+      const code = (offset === 0 && weatherCache.currentCode != null)
+        ? weatherCache.currentCode
+        : weatherCache.codes[idx];
+      const temp = (offset === 0 && weatherCache.currentTemp != null)
+        ? weatherCache.currentTemp
+        : weatherCache.temps[idx];
+      return { temp, svg: weatherFromCode(code).svg };
+    }
+  }
+  const month = getCalendarDate().getMonth();
+  const seed = (getToday().getDate() + offset + month) % 4;
+  const fallback = [
+    { svg: WEATHER_SVG.clear, temp: 12 },
+    { svg: WEATHER_SVG.partly, temp: 9 },
+    { svg: WEATHER_SVG.cloudy, temp: 7 },
+    { svg: WEATHER_SVG.rain, temp: 5 },
+  ];
+  return fallback[seed];
+}
+
+async function fetchWeatherData(force = false) {
+  const stale = !state.weatherUpdatedAt || Date.now() - state.weatherUpdatedAt > 30 * 60 * 1000;
+  if (!force && !stale && weatherCache?.dates) {
+    renderCalendar();
+    return;
+  }
+
+  setWeatherLoading(true);
+
+  let lat = state.weatherLat ?? 55.7558;
+  let lon = state.weatherLon ?? 37.6173;
+  const canGeo = location.protocol !== 'file:' && navigator.geolocation;
+
+  if (canGeo) {
+    try {
+      const pos = await new Promise((res, rej) =>
+        navigator.geolocation.getCurrentPosition(res, rej, { timeout: 8000, maximumAge: 600000 })
+      );
+      lat = pos.coords.latitude;
+      lon = pos.coords.longitude;
+      state.weatherLat = lat;
+      state.weatherLon = lon;
+    } catch { /* оставляем сохранённые координаты или Москву */ }
+  }
+
+  try {
+    const url = new URL('https://api.open-meteo.com/v1/forecast');
+    url.searchParams.set('latitude', String(lat));
+    url.searchParams.set('longitude', String(lon));
+    url.searchParams.set('current', 'temperature_2m,weather_code');
+    url.searchParams.set('daily', 'weather_code,temperature_2m_max');
+    url.searchParams.set('timezone', 'auto');
+    url.searchParams.set('forecast_days', '14');
+    url.searchParams.set('past_days', '7');
+
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error('weather fail');
+    const data = await resp.json();
+
+    weatherCache = {
+      dates: data.daily.time,
+      temps: data.daily.temperature_2m_max.map(t => Math.round(t)),
+      codes: data.daily.weather_code,
+      currentTemp: data.current ? Math.round(data.current.temperature_2m) : null,
+      currentCode: data.current ? data.current.weather_code : null,
+    };
+    saveWeatherCacheToState();
+  } catch (err) {
+    console.warn('Weather fetch failed', err);
+    if (state.weatherData?.dates) weatherCache = state.weatherData;
+    else weatherCache = null;
+  }
+
+  setWeatherLoading(false);
+  renderCalendar();
+}
+
+function accentWeatherSvg(svg) {
+  return svg;
+}
+
+function updateCalDrum3D(col) {
+  if (!col?.classList.contains('cal-drum-col')) return;
+  const items = col.querySelectorAll('.drum-item');
+  if (!items.length) return;
+
+  const rect = col.getBoundingClientRect();
+  const center = rect.top + rect.height / 2;
+  const itemH = items[0].offsetHeight || 1;
+  const angleStep = 24;
+  let closest = items[0];
+  let minDist = Infinity;
+
+  items.forEach(item => {
+    const ir = item.getBoundingClientRect();
+    const itemCenter = ir.top + ir.height / 2;
+    const offset = (itemCenter - center) / itemH;
+    const dist = Math.abs(offset);
+
+    if (dist < minDist) {
+      minDist = dist;
+      closest = item;
+    }
+
+    const rotateX = offset * angleStep;
+    const scale = Math.max(0.78, 1 - dist * 0.11);
+    const opacity = Math.max(0.12, 1 - dist * 0.42);
+    const depth = (1 - Math.cos((rotateX * Math.PI) / 180)) * 28;
+
+    item.style.transform = `rotateX(${rotateX}deg) translateZ(${depth}px) scale(${scale})`;
+    item.style.opacity = String(opacity);
+  });
+
+  items.forEach(i => i.classList.toggle('selected', i === closest));
+  return closest ? String(+closest.dataset.value).padStart(2, '0') : '00';
+}
+
+let calDrum3dRaf = 0;
+function scheduleCalDrum3D(col) {
+  if (!col?.classList.contains('cal-drum-col')) return;
+  if (calDrum3dRaf) cancelAnimationFrame(calDrum3dRaf);
+  calDrum3dRaf = requestAnimationFrame(() => {
+    updateCalDrum3D(col);
+    calDrum3dRaf = 0;
+  });
+}
+
+function getCalDrumValue(col) {
+  return updateCalDrum3D(col) || '00';
+}
+
+function saveCalNoteTime() {
+  const hCol = document.getElementById('cal-drum-hours');
+  const mCol = document.getElementById('cal-drum-minutes');
+  if (!hCol || !mCol) return;
+  state.calendarNoteTime = `${getCalDrumValue(hCol)}:${getCalDrumValue(mCol)}`;
+  saveState();
+}
+
+function initCalNoteDrums() {
+  const hCol = document.getElementById('cal-drum-hours');
+  const mCol = document.getElementById('cal-drum-minutes');
+  if (!hCol || !mCol) return;
+
+  buildDrum('cal-drum-hours', 23, 2, 'cal');
+  buildDrum('cal-drum-minutes', 59, 2, 'cal');
+
+  [hCol, mCol].forEach((col) => {
+    if (col.dataset.inited) return;
+    col.addEventListener('scroll', () => {
+      scheduleCalDrum3D(col);
+      saveCalNoteTime();
+    }, { passive: true });
+    col.addEventListener('click', (e) => {
+      const item = e.target.closest('.drum-item');
+      if (!item) return;
+      const viewH = col.clientHeight;
+      const itemH = item.offsetHeight;
+      col.scrollTop = item.offsetTop - (viewH - itemH) / 2;
+      requestAnimationFrame(() => {
+        updateCalDrum3D(col);
+        saveCalNoteTime();
+      });
+    });
+    col.dataset.inited = '1';
+  });
+
+  let h = 0;
+  let m = 0;
+  if (state.calendarNoteTime && /^\d{2}:\d{2}$/.test(state.calendarNoteTime)) {
+    const parts = state.calendarNoteTime.split(':');
+    h = +parts[0];
+    m = +parts[1];
+  }
+  requestAnimationFrame(() => {
+    scrollDrumTo(hCol, h);
+    scrollDrumTo(mCol, m);
+    updateCalDrum3D(hCol);
+    updateCalDrum3D(mCol);
+    saveCalNoteTime();
+  });
+}
+
+function closeCalendarNote() {
+  state.calendarNoteOpen = false;
+  state.editingCalReminderId = null;
+  state.calendarNoteGraphIndex = null;
+  state.calendarNoteNewGraph = false;
+  state.calendarNoteGraphName = '';
+  saveState();
+  updateCalendarNoteUI();
+}
+
+function graphWeekdayKey(day, graphIndex) {
+  return `${day}:${graphIndex}`;
+}
+
+function getGraphSelectedWeekdays(graphIndex, day = getCalDayKey()) {
+  const value = state.graphSelectedWeekdays?.[graphWeekdayKey(day, graphIndex)];
+  if (Array.isArray(value)) return [...value].sort((a, b) => a - b);
+  if (Number.isInteger(value)) return [value];
+  return [];
+}
+
+function toggleGraphWeekday(graphIndex, weekdayIndex, day = getCalDayKey()) {
+  if (!state.graphSelectedWeekdays) state.graphSelectedWeekdays = {};
+  const key = graphWeekdayKey(day, graphIndex);
+  const current = getGraphSelectedWeekdays(graphIndex, day);
+  const next = current.includes(weekdayIndex)
+    ? current.filter(i => i !== weekdayIndex)
+    : [...current, weekdayIndex].sort((a, b) => a - b);
+  if (next.length) state.graphSelectedWeekdays[key] = next;
+  else delete state.graphSelectedWeekdays[key];
+  saveState();
+  renderOrangeGraphs();
+}
+
+function graphNameKey(day, graphIndex) {
+  return `${day}:${graphIndex}`;
+}
+
+function getStoredGraphName(graphIndex, day = getCalDayKey()) {
+  return state.graphNames?.[graphNameKey(day, graphIndex)] || '';
+}
+
+function setStoredGraphName(graphIndex, name, day = getCalDayKey()) {
+  if (!state.graphNames) state.graphNames = {};
+  const key = graphNameKey(day, graphIndex);
+  const trimmed = (name || '').trim();
+  if (trimmed) state.graphNames[key] = trimmed;
+  else delete state.graphNames[key];
+}
+
+function getGraphTabLabel(graphIndex, day = getCalDayKey()) {
+  const name = getStoredGraphName(graphIndex, day);
+  return name || `график ${graphIndex}`;
+}
+
+function isCreatingNewOrangeGraph() {
+  if (state.calendarMode !== 2 || state.editingCalReminderId) return false;
+  if (state.calendarNoteNewGraph) return true;
+  return !hasOrangeGraphsForDay();
+}
+
+function getCalDayKey() {
+  return getCalendarDate().toISOString().slice(0, 10);
+}
+
+function hasOrangeGraphsForDay(day = getCalDayKey()) {
+  return getOrangeGraphIndicesForDay(day).length > 0;
+}
+
+function getOrangeGraphIndicesForDay(day = getCalDayKey()) {
+  const indices = new Set();
+  state.entries.forEach(entry => {
+    if (entry.day === day && (entry.calMode || 1) === 2) {
+      indices.add(entry.graphIndex || 1);
+    }
+  });
+  return [...indices].sort((a, b) => a - b);
+}
+
+function getOrangeGraphEntries(graphIndex, day = getCalDayKey()) {
+  return state.entries
+    .filter(e => e.day === day && (e.calMode || 1) === 2 && (e.graphIndex || 1) === graphIndex)
+    .sort((a, b) => a.time.localeCompare(b.time));
+}
+
+function updateOrangeScheduleButton() {
+  const btn = document.getElementById('cal-create-schedule');
+  if (!btn) return;
+  btn.textContent = hasOrangeGraphsForDay() ? 'новый график' : 'создать график';
+}
+
+function resolveOrangeGraphIndexOnSave() {
+  if (state.editingCalReminderId) {
+    const entry = state.entries.find(e => e.id === state.editingCalReminderId);
+    return entry?.graphIndex || 1;
+  }
+  if (state.calendarNoteNewGraph) {
+    const indices = getOrangeGraphIndicesForDay();
+    return indices.length ? Math.max(...indices) + 1 : 1;
+  }
+  if (state.calendarNoteGraphIndex) return state.calendarNoteGraphIndex;
+  const indices = getOrangeGraphIndicesForDay();
+  return indices.length ? indices[0] : 1;
+}
+
+function getCalDayEntries(calMode = state.calendarMode) {
+  return state.entries
+    .filter(e => e.day === getCalDayKey() && (e.calMode || 1) === calMode)
+    .sort((a, b) => a.time.localeCompare(b.time));
+}
+
+function deleteCalReminder(entryId) {
+  const entry = state.entries.find(e => e.id === entryId);
+  state.entries = state.entries.filter(e => e.id !== entryId);
+  if (entry && (entry.calMode || 1) === 2 && entry.graphIndex) {
+    const day = entry.day;
+    const graphIndex = entry.graphIndex || 1;
+    const stillHas = state.entries.some(e =>
+      e.day === day && (e.calMode || 1) === 2 && (e.graphIndex || 1) === graphIndex
+    );
+    if (!stillHas && state.graphNames) {
+      delete state.graphNames[graphNameKey(day, graphIndex)];
+    }
+  }
+  if (state.selectedCalReminderId === entryId) state.selectedCalReminderId = null;
+  if (state.editingCalReminderId === entryId) state.editingCalReminderId = null;
+  saveState();
+  renderCalReminders();
+}
+
+function toggleCalReminderMute(entryId) {
+  cycleEntryAlertMode(entryId);
+}
+
+function panelAlertStorageKey(scope, graphIndex = null) {
+  const day = getCalDayKey();
+  return graphIndex != null ? `${day}:g${graphIndex}:alert` : `${day}:blue:alert`;
+}
+
+function normalizeEntryAlertMode(entry) {
+  if (entry?.alertMode === 'vibrate') return 'ring';
+  if (entry?.alertMode && CAL_ALERT_MODES.includes(entry.alertMode)) return entry.alertMode;
+  return entry?.muted ? 'silent' : 'ring';
+}
+
+function getEntryAlertMode(entry) {
+  return normalizeEntryAlertMode(entry);
+}
+
+function getPanelAlertMode(scope, graphIndex = null) {
+  const key = panelAlertStorageKey(scope, graphIndex);
+  let mode = state.panelAlertModes?.[key];
+  if (mode === 'vibrate') mode = 'ring';
+  if (mode && CAL_ALERT_MODES.includes(mode)) return mode;
+  const entries = scope === 'blue'
+    ? getCalDayEntries(1)
+    : getOrangeGraphEntries(graphIndex);
+  if (entries.length) return getEntryAlertMode(entries[0]);
+  return 'ring';
+}
+
+function applyPanelAlertMode(scope, mode, graphIndex = null) {
+  const day = getCalDayKey();
+  state.entries.forEach(entry => {
+    if (entry.day !== day) return;
+    if (scope === 'blue' && (entry.calMode || 1) !== 1) return;
+    if (scope === 'graph' && ((entry.calMode || 1) !== 2 || (entry.graphIndex || 1) !== graphIndex)) return;
+    entry.alertMode = mode;
+    entry.muted = mode === 'silent';
+  });
+}
+
+function cyclePanelAlertMode(scope, graphIndex = null) {
+  const current = getPanelAlertMode(scope, graphIndex);
+  const next = CAL_ALERT_MODES[(CAL_ALERT_MODES.indexOf(current) + 1) % CAL_ALERT_MODES.length];
+  if (!state.panelAlertModes) state.panelAlertModes = {};
+  state.panelAlertModes[panelAlertStorageKey(scope, graphIndex)] = next;
+  applyPanelAlertMode(scope, next, graphIndex);
+  saveState();
+  renderCalReminders();
+}
+
+function cycleEntryAlertMode(entryId) {
+  const entry = state.entries.find(e => e.id === entryId);
+  if (!entry) return;
+  const scope = (entry.calMode || 1) === 2 ? 'graph' : 'blue';
+  const graphIndex = scope === 'graph' ? (entry.graphIndex || 1) : null;
+  cyclePanelAlertMode(scope, graphIndex);
+}
+
+function getAlertModeIconHtml(mode) {
+  return mode === 'silent'
+    ? CAL_REMINDER_ACTION_SVG['volume-muted']
+    : CAL_REMINDER_ACTION_SVG.volume;
+}
+
+function updatePanelSoundButton(btn, scope, graphIndex = null) {
+  if (!btn) return;
+  const mode = getPanelAlertMode(scope, graphIndex);
+  btn.className = 'cal-panel-sound' + (mode === 'silent' ? ' is-silent' : '');
+  btn.setAttribute('aria-label', CAL_ALERT_MODE_LABELS[mode]);
+  btn.innerHTML = getAlertModeIconHtml(mode);
+}
+
+function createPanelSoundButton(scope, graphIndex = null) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'cal-panel-sound';
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    cyclePanelAlertMode(scope, graphIndex);
+  });
+  updatePanelSoundButton(btn, scope, graphIndex);
+  return btn;
+}
+
+function editCalReminder(entryId) {
+  const entry = state.entries.find(e => e.id === entryId);
+  if (!entry || (entry.calMode || 1) !== state.calendarMode) return;
+  state.editingCalReminderId = entryId;
+  state.calendarNoteText = entry.text || '';
+  state.calendarNoteTime = entry.time || '00:00';
+  state.selectedCalReminderId = null;
+  state.calendarNoteOpen = true;
+  saveState();
+  updateCalendarNoteUI();
+  initCalNoteDrums();
+  focusCalNoteInput();
+}
+
+const CAL_REMINDER_ACTION_SVG = {
+  cross: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`,
+  pencil: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.7 6.7L8.2 18.2L3.8 20.2L5.8 16.2L17.3 4.7Z"/></svg>`,
+  volume: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 5V4L8 9H4z"/><path d="M16 8.5a4.5 4.5 0 010 7M18.5 6a7.5 7.5 0 010 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+  'volume-muted': `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 5V4L8 9H4z"/><path d="M16 8.5l5 5M21 8.5l-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+  vibrate: `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="4" width="10" height="16" rx="2"/><path d="M4 8v8M2 10v4M20 8v8M22 10v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+};
+
+function createCalReminderAction(icon, label, onClick, extraClass = '') {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  const svgKey = icon === 'x' ? 'cross'
+    : icon === 'pencil' ? 'pencil'
+    : icon === 'volume-2' ? 'volume'
+    : icon === 'volume-x' ? 'volume-muted'
+    : null;
+  const actionClass = svgKey === 'cross' ? 'cal-reminder-bar-action--cross'
+    : svgKey === 'pencil' ? 'cal-reminder-bar-action--pencil'
+    : svgKey === 'volume' || svgKey === 'volume-muted' ? 'cal-reminder-bar-action--volume'
+    : '';
+  btn.className = `cal-reminder-bar-action${actionClass ? ' ' + actionClass : ''}${extraClass ? ' ' + extraClass : ''}`;
+  btn.setAttribute('aria-label', label);
+  btn.innerHTML = svgKey ? CAL_REMINDER_ACTION_SVG[svgKey] : `<i data-lucide="${icon}"></i>`;
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    onClick();
+  });
+  return btn;
+}
+
+function getCalAddBarLabel() {
+  return 'добавить';
+}
+
+function cardsExpandStorageKey(scope, graphIndex = null) {
+  const day = getCalDayKey();
+  return graphIndex != null ? `${day}:g${graphIndex}` : `${day}:${scope}`;
+}
+
+function isCardsExpanded(scope, graphIndex = null) {
+  return !!state.cardsExpanded?.[cardsExpandStorageKey(scope, graphIndex)];
+}
+
+function setCardsExpanded(scope, expanded, graphIndex = null) {
+  if (!state.cardsExpanded) state.cardsExpanded = {};
+  const key = cardsExpandStorageKey(scope, graphIndex);
+  if (expanded) state.cardsExpanded[key] = true;
+  else delete state.cardsExpanded[key];
+  saveState();
+}
+
+function createCardsExpandButton() {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'cal-cards-expand';
+  btn.setAttribute('aria-label', 'Развернуть карточки');
+  const chevron = document.createElement('div');
+  chevron.className = 'date-chevron';
+  btn.appendChild(chevron);
+  return btn;
+}
+
+function getExpandMinReminders(scope) {
+  return scope === 'blue' ? BLUE_EXPAND_MIN_REMINDERS : GRAPH_EXPAND_MIN_REMINDERS;
+}
+
+function syncCardsWrap(wrap, entryCount, scope, graphIndex = null) {
+  if (!wrap) return;
+  const plate = wrap.querySelector('.cal-graph-glass, #cal-panel-blue');
+  const addBtn = wrap.querySelector('.cal-add-bar');
+  if (addBtn) addBtn.textContent = getCalAddBarLabel();
+
+  const needsExpand = entryCount >= getExpandMinReminders(scope);
+  let expandBtn = wrap.querySelector('.cal-cards-expand');
+
+  if (needsExpand && plate) {
+    if (!expandBtn) {
+      expandBtn = createCardsExpandButton();
+      plate.appendChild(expandBtn);
+    } else if (expandBtn.parentElement !== plate) {
+      plate.appendChild(expandBtn);
+    }
+    const expanded = isCardsExpanded(scope, graphIndex);
+    wrap.classList.toggle('expanded', expanded);
+    expandBtn.classList.toggle('expanded', expanded);
+    expandBtn.setAttribute('aria-label', expanded ? 'Свернуть карточки' : 'Развернуть карточки');
+  } else {
+    expandBtn?.remove();
+    wrap.classList.add('expanded');
+    wrap.classList.remove('is-collapsible');
+  }
+}
+
+function appendCalReminderBar(list, entry) {
+  const bar = document.createElement('div');
+  bar.className = 'cal-reminder-bar';
+  if (state.selectedCalReminderId === entry.id) bar.classList.add('selected');
+  bar.addEventListener('click', () => {
+    state.selectedCalReminderId = state.selectedCalReminderId === entry.id ? null : entry.id;
+    renderCalReminders();
+  });
+  const timeEl = document.createElement('span');
+  timeEl.className = 'cal-reminder-bar-time';
+  timeEl.textContent = entry.time;
+  const textEl = document.createElement('span');
+  textEl.className = 'cal-reminder-bar-text';
+  textEl.textContent = entry.text || 'Без текста';
+  const body = document.createElement('div');
+  body.className = 'cal-reminder-bar-body';
+  const actions = document.createElement('div');
+  actions.className = 'cal-reminder-bar-actions';
+  actions.appendChild(createCalReminderAction('pencil', 'Редактировать', () => editCalReminder(entry.id)));
+  actions.appendChild(createCalReminderAction('x', 'Удалить напоминание', () => deleteCalReminder(entry.id)));
+  body.appendChild(actions);
+  body.appendChild(textEl);
+  bar.appendChild(timeEl);
+  bar.appendChild(body);
+  list.appendChild(bar);
+}
+
+function renderCalRemindersList(listId, calMode) {
+  const list = document.getElementById(listId);
+  if (!list) return;
+  const entries = getCalDayEntries(calMode);
+  list.innerHTML = '';
+  entries.forEach(entry => appendCalReminderBar(list, entry));
+  if (calMode === 1) {
+    syncCardsWrap(document.getElementById('cal-blue-cards-wrap'), entries.length, 'blue');
+    updatePanelSoundButton(document.getElementById('btn-cal-blue-sound'), 'blue');
+  }
+  if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
+function renderOrangeGraphs() {
+  const root = document.getElementById('cal-graphs-root');
+  if (!root) return;
+  const graphIndices = getOrangeGraphIndicesForDay();
+  root.innerHTML = '';
+
+  graphIndices.forEach(graphIndex => {
+    const wrap = document.createElement('div');
+    wrap.className = 'cal-graph-wrap cal-cards-wrap';
+    wrap.dataset.graphIndex = String(graphIndex);
+
+    const tab = document.createElement('div');
+    tab.className = 'cal-graph-tab';
+    const tabText = document.createElement('span');
+    tabText.className = 'cal-graph-tab-text';
+    tabText.textContent = getGraphTabLabel(graphIndex);
+    tab.appendChild(tabText);
+
+    const glass = document.createElement('div');
+    glass.className = 'cal-graph-glass cal-plate';
+
+    const header = document.createElement('div');
+    header.className = 'cal-graph-header';
+
+    header.appendChild(tab);
+
+    const weekdays = document.createElement('div');
+    weekdays.className = 'cal-graph-weekdays';
+    const selectedWeekdays = getGraphSelectedWeekdays(graphIndex);
+    GRAPH_WEEKDAY_LABELS.forEach((label, weekdayIndex) => {
+      const dayEl = document.createElement('button');
+      dayEl.type = 'button';
+      dayEl.className = 'cal-graph-weekday' +
+        (selectedWeekdays.includes(weekdayIndex) ? ' selected' : '') +
+        (weekdayIndex >= 5 ? ' is-weekend' : '');
+      dayEl.dataset.weekdayIndex = String(weekdayIndex);
+      dayEl.setAttribute('aria-label', label);
+      dayEl.textContent = label;
+      weekdays.appendChild(dayEl);
+    });
+
+    header.appendChild(weekdays);
+
+    const panel = document.createElement('div');
+    panel.className = 'cal-reminders-panel cal-panel-orange';
+    panel.dataset.calMode = '2';
+
+    const addRow = document.createElement('div');
+    addRow.className = 'cal-add-row';
+
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.className = 'empty-bar cal-add-bar';
+
+    const list = document.createElement('div');
+    list.className = 'cal-reminders-list';
+
+    const graphEntries = getOrangeGraphEntries(graphIndex);
+    graphEntries.forEach(entry => appendCalReminderBar(list, entry));
+    addBtn.textContent = getCalAddBarLabel();
+    const addAnchor = document.createElement('span');
+    addAnchor.className = 'cal-add-anchor';
+    addAnchor.appendChild(addBtn);
+    addAnchor.appendChild(createPanelSoundButton('graph', graphIndex));
+    addRow.appendChild(addAnchor);
+
+    panel.appendChild(addRow);
+    panel.appendChild(list);
+    glass.appendChild(header);
+    glass.appendChild(panel);
+    wrap.appendChild(glass);
+    syncCardsWrap(wrap, graphEntries.length, 'graph', graphIndex);
+    root.appendChild(wrap);
+  });
+
+  updateOrangeScheduleButton();
+  if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
+function renderCalReminders() {
+  renderCalRemindersList('cal-reminders-list-blue', 1);
+  renderOrangeGraphs();
+}
+
+function saveCalendarNote() {
+  saveCalNoteTime();
+  const input = document.getElementById('cal-note-input');
+  const text = (input?.value || '').trim();
+  if (!text) return;
+  const time = state.calendarNoteTime || '00:00';
+  const hour = +time.split(':')[0];
+  if (state.editingCalReminderId) {
+    const entry = state.entries.find(e => e.id === state.editingCalReminderId);
+    if (entry) {
+      entry.time = time;
+      entry.text = text;
+      entry.calMode = state.calendarMode;
+      if (state.calendarMode === 2) {
+        entry.graphIndex = resolveOrangeGraphIndexOnSave();
+      }
+      entry.slot = state.calendarMode === 2
+        ? (hour < 12 ? SLOTS_MODE2[0] : hour < 18 ? SLOTS_MODE2[1] : SLOTS_MODE2[2])
+        : null;
+    }
+    state.editingCalReminderId = null;
+  } else {
+    const graphIndex = state.calendarMode === 2 ? resolveOrangeGraphIndexOnSave() : undefined;
+    const shouldSaveGraphName = state.calendarMode === 2 && isCreatingNewOrangeGraph();
+    const alertScope = state.calendarMode === 2 ? 'graph' : 'blue';
+    const panelMode = getPanelAlertMode(alertScope, graphIndex);
+    const entry = {
+      id: Date.now().toString(),
+      day: getCalDayKey(),
+      time,
+      text,
+      calMode: state.calendarMode,
+      graphIndex,
+      alertMode: panelMode,
+      muted: panelMode === 'silent',
+      slot: state.calendarMode === 2
+        ? (hour < 12 ? SLOTS_MODE2[0] : hour < 18 ? SLOTS_MODE2[1] : SLOTS_MODE2[2])
+        : null,
+    };
+    state.entries.push(entry);
+    if (shouldSaveGraphName) {
+      const nameEl = document.getElementById('cal-note-graph-name');
+      setStoredGraphName(graphIndex, nameEl?.value || state.calendarNoteGraphName || '');
+    }
+  }
+  state.calendarNoteText = '';
+  state.calendarNoteTime = '';
+  state.calendarNoteGraphName = '';
+  if (input) input.value = '';
+  const nameInput = document.getElementById('cal-note-graph-name');
+  if (nameInput) nameInput.value = '';
+  state.calendarNoteOpen = false;
+  state.calendarNoteGraphIndex = null;
+  state.calendarNoteNewGraph = false;
+  saveState();
+  updateCalendarNoteUI();
+  renderCalReminders();
+}
+
+function focusCalNoteField() {
+  if (isCreatingNewOrangeGraph()) {
+    const nameInput = document.getElementById('cal-note-graph-name');
+    if (nameInput) {
+      nameInput.focus({ preventScroll: false });
+      const len = nameInput.value.length;
+      if (nameInput.setSelectionRange) nameInput.setSelectionRange(len, len);
+      return;
+    }
+  }
+  focusCalNoteInput();
+}
+
+function focusCalNoteInput() {
+  const input = document.getElementById('cal-note-input');
+  if (!input) return;
+  input.focus({ preventScroll: false });
+  const len = input.value.length;
+  if (input.setSelectionRange) input.setSelectionRange(len, len);
+}
+
+function getCalNotePlaceholder() {
+  return state.calendarMode === 2 ? 'Введите текст' : 'Текст напоминания';
+}
+
+function openCalendarNote(options = {}) {
+  const screen = document.getElementById('screen-calendar');
+  if (!screen?.classList.contains('active')) return;
+  state.editingCalReminderId = null;
+  state.calendarNoteText = '';
+  state.calendarNoteTime = '';
+  state.calendarNoteGraphIndex = options.graphIndex ?? null;
+  state.calendarNoteNewGraph = !!options.newGraph;
+  state.calendarNoteGraphName = '';
+  const input = document.getElementById('cal-note-input');
+  const nameInput = document.getElementById('cal-note-graph-name');
+  if (input) {
+    input.value = '';
+    input.placeholder = getCalNotePlaceholder();
+  }
+  if (nameInput) nameInput.value = '';
+  state.calendarNoteOpen = true;
+  saveState();
+  updateCalendarNoteUI();
+  initCalNoteDrums();
+  focusCalNoteField();
+}
+
+function openCalendarNoteForSchedule() {
+  openCalendarNote({ newGraph: hasOrangeGraphsForDay() });
+}
+
+function openCalendarNoteForGraph(graphIndex) {
+  openCalendarNote({ graphIndex });
+}
+
+function measureCalNoteInputBase() {
+  const input = document.getElementById('cal-note-input');
+  if (!input) return 0;
+  const saved = input.value;
+  input.value = '';
+  input.style.height = 'auto';
+  const base = input.scrollHeight;
+  input.value = saved;
+  input.dataset.baseHeight = String(base);
+  return base;
+}
+
+function resizeCalNoteInput() {
+  const input = document.getElementById('cal-note-input');
+  if (!input) return;
+  const base = input.dataset.baseHeight ? +input.dataset.baseHeight : measureCalNoteInputBase();
+  input.style.height = 'auto';
+  input.style.height = Math.max(base, input.scrollHeight) + 'px';
+}
+
+function updateCalendarNoteUI() {
+  const screen = document.getElementById('screen-calendar');
+  const input = document.getElementById('cal-note-input');
+  const nameInput = document.getElementById('cal-note-graph-name');
+  if (!screen) return;
+  const showGraphName = !!state.calendarNoteOpen && isCreatingNewOrangeGraph();
+  screen.classList.toggle('cal-note-active', !!state.calendarNoteOpen);
+  screen.classList.toggle('cal-note-graph-name', showGraphName);
+  if (state.calendarNoteOpen && input) {
+    input.placeholder = getCalNotePlaceholder();
+    if (input.value !== (state.calendarNoteText || '')) {
+      input.value = state.calendarNoteText || '';
+    }
+    delete input.dataset.baseHeight;
+    measureCalNoteInputBase();
+    resizeCalNoteInput();
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+  }
+  if (nameInput && state.calendarNoteOpen) {
+    if (nameInput.value !== (state.calendarNoteGraphName || '')) {
+      nameInput.value = state.calendarNoteGraphName || '';
+    }
+  }
+}
+
+function initCalendarNote() {
+  const screen = document.getElementById('screen-calendar');
+  if (USE_NATIVE_MOBILE_KEYBOARD) screen?.classList.add('use-native-kb');
+
+  document.getElementById('btn-cal-empty')?.addEventListener('click', () => openCalendarNote());
+  document.getElementById('btn-cal-blue-sound')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    cyclePanelAlertMode('blue');
+  });
+  document.getElementById('cal-create-schedule')?.addEventListener('click', openCalendarNoteForSchedule);
+  document.getElementById('cal-reminders-section')?.addEventListener('click', (e) => {
+    const expandBtn = e.target.closest('.cal-cards-expand');
+    if (!expandBtn) return;
+    e.preventDefault();
+    const wrap = expandBtn.closest('.cal-cards-wrap');
+    if (!wrap) return;
+    const graphIndex = wrap.dataset.graphIndex ? +wrap.dataset.graphIndex : null;
+    const scope = graphIndex != null ? 'graph' : 'blue';
+    const next = !wrap.classList.contains('expanded');
+    setCardsExpanded(scope, next, graphIndex);
+    wrap.classList.toggle('expanded', next);
+    expandBtn.classList.toggle('expanded', next);
+    expandBtn.setAttribute('aria-label', next ? 'Свернуть карточки' : 'Развернуть карточки');
+  });
+  document.getElementById('cal-note-compose')?.addEventListener('click', (e) => {
+    if (e.target.closest('.cal-note-cancel-btn')) closeCalendarNote();
+    if (e.target.closest('.cal-note-save-btn')) saveCalendarNote();
+  });
+  document.getElementById('cal-graphs-root')?.addEventListener('click', (e) => {
+    const weekdayBtn = e.target.closest('.cal-graph-weekday');
+    if (weekdayBtn) {
+      const wrap = weekdayBtn.closest('.cal-graph-wrap');
+      const graphIndex = +(wrap?.dataset.graphIndex || 1);
+      const weekdayIndex = +weekdayBtn.dataset.weekdayIndex;
+      toggleGraphWeekday(graphIndex, weekdayIndex);
+      return;
+    }
+    const addBtn = e.target.closest('.cal-add-bar');
+    if (!addBtn) return;
+    const wrap = addBtn.closest('.cal-graph-wrap');
+    const graphIndex = +(wrap?.dataset.graphIndex || 1);
+    openCalendarNoteForGraph(graphIndex);
+  });
+  const input = document.getElementById('cal-note-input');
+  const nameInput = document.getElementById('cal-note-graph-name');
+  if (input) {
+    input.addEventListener('input', () => {
+      state.calendarNoteText = input.value;
+      resizeCalNoteInput();
+      saveState();
+    });
+  }
+  nameInput?.addEventListener('input', () => {
+    state.calendarNoteGraphName = nameInput.value;
+    saveState();
+  });
+  updateCalendarNoteUI();
+  updateOrangeScheduleButton();
+  updatePanelSoundButton(document.getElementById('btn-cal-blue-sound'), 'blue');
+}
+
+function ensureCalDots() {
+  document.querySelectorAll('#cal-dots .dot').forEach((dot, i) => {
+    dot.classList.toggle('active', i === 2);
+  });
+}
+
+function setCalendarMode(mode) {
+  const prevMode = state.calendarMode;
+  if (mode !== prevMode) {
+    if (state.calendarNoteOpen) closeCalendarNote();
+    state.selectedCalReminderId = null;
+    state.editingCalReminderId = null;
+  }
+  state.calendarMode = mode;
+  saveState();
+  const screen = document.getElementById('screen-calendar');
+  const toggle = document.getElementById('mode-toggle');
+
+  if (mode === 2) {
+    screen.classList.remove('cal-accent-blue');
+    screen.classList.add('cal-accent-orange', 'mode-orange');
+    toggle?.classList.add('mode-orange');
+  } else {
+    screen.classList.remove('cal-accent-orange', 'mode-orange');
+    screen.classList.add('cal-accent-blue');
+    toggle?.classList.remove('mode-orange');
+  }
+  if (typeof lucide !== 'undefined') lucide.createIcons();
+  ensureCalDots();
+  renderCalReminders();
+  renderCalendar();
+}
+
+function initCalendar() {
+  setCalendarMode(state.calendarMode || 1);
+  if (state.calendarExpanded) {
+    document.querySelector('.date-bar-shell')?.classList.add('expanded');
+    document.getElementById('cal-days')?.classList.add('show-extra');
+    setChevronExpanded(true);
+  }
+  fetchWeatherData();
+}
+
+function shiftCalendarWeek(direction) {
+  state.viewDayOffset += direction * 7;
+  saveState();
+  renderCalendar();
+}
+
+function shiftCalendarMonth(direction) {
+  const view = getViewDate();
+  const targetDay = view.getDate();
+  const next = new Date(view.getFullYear(), view.getMonth() + direction, 1);
+  const lastDay = new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate();
+  next.setDate(Math.min(targetDay, lastDay));
+  state.viewDayOffset = dayOffsetFromToday(next);
+  saveState();
+  renderCalendar();
+}
+
+function shiftCalendarBySwipe(direction) {
+  if (state.calendarExpanded) shiftCalendarMonth(direction);
+  else shiftCalendarWeek(direction);
+}
+
+const weekSwipe = { x0: 0, y0: 0, tracking: false, moved: false, pointerId: null };
+const SWIPE_SKIP_SELECTOR = '#cal-tab, #mode-toggle';
+
+function bindWeekSwipeZone(zone) {
+  if (!zone || zone.dataset.weekSwipe === '1') return;
+  zone.dataset.weekSwipe = '1';
+
+  const shouldSkip = (target) => target && target.closest && target.closest(SWIPE_SKIP_SELECTOR);
+
+  const onStart = (x, y) => {
+    weekSwipe.x0 = x;
+    weekSwipe.y0 = y;
+    weekSwipe.tracking = true;
+    weekSwipe.moved = false;
+  };
+
+  const onMove = (x, y) => {
+    if (!weekSwipe.tracking) return;
+    const dx = x - weekSwipe.x0;
+    const dy = y - weekSwipe.y0;
+    if (Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) weekSwipe.moved = true;
+  };
+
+  const onEnd = (x, y) => {
+    if (!weekSwipe.tracking) return;
+    weekSwipe.tracking = false;
+    weekSwipe.pointerId = null;
+    const dx = x - weekSwipe.x0;
+    const dy = y - weekSwipe.y0;
+    if (!weekSwipe.moved || Math.abs(dx) < 40) return;
+    if (Math.abs(dy) > Math.abs(dx)) return;
+    if (dx > 0) shiftCalendarBySwipe(1);
+    else shiftCalendarBySwipe(-1);
+  };
+
+  zone.addEventListener('touchstart', (e) => {
+    if (shouldSkip(e.target)) return;
+    onStart(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+
+  zone.addEventListener('touchmove', (e) => {
+    onMove(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: true });
+
+  zone.addEventListener('touchend', (e) => {
+    onEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+  }, { passive: true });
+
+  zone.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (shouldSkip(e.target)) return;
+    weekSwipe.pointerId = e.pointerId;
+    onStart(e.clientX, e.clientY);
+  });
+
+  zone.addEventListener('pointermove', (e) => {
+    if (weekSwipe.pointerId !== e.pointerId) return;
+    onMove(e.clientX, e.clientY);
+  });
+
+  zone.addEventListener('pointerup', (e) => {
+    if (weekSwipe.pointerId !== e.pointerId) return;
+    onEnd(e.clientX, e.clientY);
+  });
+
+  zone.addEventListener('pointercancel', () => {
+    weekSwipe.tracking = false;
+    weekSwipe.pointerId = null;
+  });
+}
+
+function initCalendarWeekSwipe() {
+  document.querySelectorAll('.cal-swipe-zone').forEach(bindWeekSwipeZone);
+}
+
+function initCalendarListeners() {
+  initCalendarWeekSwipe();
+  initCalendarNote();
+
+  document.getElementById('mode-toggle')?.addEventListener('click', () => {
+    setCalendarMode(state.calendarMode === 1 ? 2 : 1);
+  });
+
+  document.getElementById('cal-tab')?.addEventListener('click', toggleCalendarExpand);
+}
+
+function isSameDay(a, b) {
+  return a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate();
+}
+
+function dayOffsetFromToday(date) {
+  const today = getToday();
+  const d = new Date(date);
+  d.setHours(0, 0, 0, 0);
+  return Math.round((d - today) / 86400000);
+}
+
+function updateYearPattern(year) {
+  const el = document.getElementById('cal-year-pattern');
+  if (!el) return;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="74" height="38" viewBox="0 0 74 38">
+    <text x="2" y="27" font-size="24" fill="rgba(255,255,255,0.05)" font-family="Inter,-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-weight="300" letter-spacing="0.04em">${year}</text>
+  </svg>`;
+  el.style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+
+function setChevronExpanded(flip) {
+  document.getElementById('cal-tab')?.classList.toggle('expanded', flip);
+}
+
+function getWeekDates(anchor) {
+  const start = new Date(anchor);
+  start.setHours(0, 0, 0, 0);
+  start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(start);
+    d.setDate(start.getDate() + i);
+    return d;
+  });
+}
+
+function getMonthGridDates(year, month) {
+  const first = new Date(year, month, 1);
+  const last = new Date(year, month + 1, 0);
+  const start = new Date(first);
+  start.setDate(1 - ((first.getDay() + 6) % 7));
+  const end = new Date(last);
+  end.setDate(last.getDate() + (6 - ((last.getDay() + 6) % 7)));
+  const days = [];
+  const cur = new Date(start);
+  while (cur <= end) {
+    days.push(new Date(cur));
+    cur.setDate(cur.getDate() + 1);
+  }
+  return days;
+}
+
+function populateMonthGrid(extraInner, today, selected, viewDate) {
+  if (!extraInner) return;
+  extraInner.innerHTML = '';
+  const year = viewDate.getFullYear();
+  const month = viewDate.getMonth();
+  getMonthGridDates(year, month).forEach((d) => {
+    extraInner.appendChild(createDayTile(d, today, selected, viewDate));
+  });
+}
+
+function finishCalendarAnim(shell, done) {
+  shell?.classList.remove('is-animating', 'is-closing');
+  done?.();
+}
+
+function toggleCalendarExpand() {
+  const shell = document.querySelector('.date-bar-shell');
+  const extra = document.getElementById('cal-days-extra');
+  const daysRoot = document.getElementById('cal-days');
+  const extraInner = document.getElementById('cal-days-extra-inner');
+  const today = getToday();
+  const selected = getCalendarDate();
+  const viewDate = getViewDate();
+
+  if (state.calendarExpanded) {
+    state.calendarExpanded = false;
+    saveState();
+    setChevronExpanded(false);
+
+    const row = document.getElementById('cal-days-row');
+    shell?.classList.add('is-closing', 'is-animating');
+    updateRowTiles(row, today, selected, viewDate);
+    shell?.classList.remove('expanded');
+    daysRoot?.classList.remove('show-extra');
+
+    const onEnd = (e) => {
+      if (e.target !== extra || e.propertyName !== 'max-height') return;
+      extra.removeEventListener('transitionend', onEnd);
+      finishCalendarAnim(shell, () => {
+        if (extraInner) extraInner.innerHTML = '';
+      });
+    };
+    extra?.addEventListener('transitionend', onEnd);
+  } else {
+    state.calendarExpanded = true;
+    saveState();
+    setChevronExpanded(true);
+    document.getElementById('cal-days-row').innerHTML = '';
+    populateMonthGrid(extraInner, today, selected, viewDate);
+    daysRoot?.classList.add('show-extra');
+    shell?.classList.add('is-animating');
+    requestAnimationFrame(() => {
+      shell?.classList.add('expanded');
+      const onEnd = (e) => {
+        if (e.target !== extra || e.propertyName !== 'max-height') return;
+        extra.removeEventListener('transitionend', onEnd);
+        finishCalendarAnim(shell);
+      };
+      extra?.addEventListener('transitionend', onEnd);
+    });
+  }
+}
+
+function createDayTile(d, today, selected, viewDate) {
+  const offset = dayOffsetFromToday(d);
+  const isToday = isSameDay(d, today);
+  const isSelected = isSameDay(d, selected);
+  const isOtherMonth = d.getFullYear() !== viewDate.getFullYear() ||
+    d.getMonth() !== viewDate.getMonth();
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'day-tile' +
+    (isOtherMonth ? ' other-month' : '') +
+    (isToday ? ' is-today' : '') +
+    (isSelected ? ' selected' : '');
+  btn.textContent = d.getDate();
+  btn.addEventListener('click', () => {
+    state.selectedDayOffset = offset;
+    state.viewDayOffset = offset;
+    saveState();
+    renderCalendar();
+  });
+  return btn;
+}
+
+function updateRowTiles(row, today, selected, viewDate) {
+  row.innerHTML = '';
+  getWeekDates(viewDate).forEach((d) => {
+    row.appendChild(createDayTile(d, today, selected, viewDate));
+  });
+}
+
+function renderCalendar() {
+  const daysRoot = document.getElementById('cal-days');
+  const row = document.getElementById('cal-days-row');
+  const extraInner = document.getElementById('cal-days-extra-inner');
+  const shell = document.querySelector('.date-bar-shell');
+  if (!row || !extraInner) return;
+
+  const today = getToday();
+  const selected = getCalendarDate();
+  const viewDate = getViewDate();
+
+  if (state.calendarExpanded) {
+    row.innerHTML = '';
+    populateMonthGrid(extraInner, today, selected, viewDate);
+    daysRoot?.classList.add('show-extra');
+    shell?.classList.add('expanded');
+  } else if (!shell?.classList.contains('is-closing')) {
+    extraInner.innerHTML = '';
+    updateRowTiles(row, today, selected, viewDate);
+    daysRoot?.classList.remove('show-extra');
+    shell?.classList.remove('expanded');
+  }
+
+  document.getElementById('cal-day-num').textContent = selected.getDate();
+  const monthGenitive = RU_MONTHS_FULL[selected.getMonth()].toLowerCase();
+  document.getElementById('cal-month-name').textContent = monthGenitive;
+  updateYearPattern(selected.getFullYear());
+  const monthTab = document.getElementById('cal-month-tab-text');
+  if (monthTab) monthTab.textContent = RU_MONTHS_NOM[viewDate.getMonth()];
+  document.getElementById('cal-relative-label').textContent = getRelativeLabel(state.selectedDayOffset);
+
+  const w = getWeatherForOffset(state.selectedDayOffset);
+  document.getElementById('cal-weather-icon').innerHTML = accentWeatherSvg(w.svg);
+  document.getElementById('cal-weather-temp').textContent = w.temp + '°';
+  ensureCalDots();
+  const dayEntries = getCalDayEntries();
+  if (state.selectedCalReminderId && !dayEntries.some(e => e.id === state.selectedCalReminderId)) {
+    state.selectedCalReminderId = null;
+  }
+  renderCalReminders();
+  updateCalendarNoteUI();
+}
+
+function updateLiveClock() {
+  const now = new Date();
+  const h = now.getHours();
+  const m = String(now.getMinutes()).padStart(2, '0');
+  const text = `${h}:${m}`;
+  document.querySelectorAll('.live-time, #status-time').forEach(el => {
+    if (el) el.textContent = text;
+  });
+}
+
+/* --- Онбординг: звук --- */
+function initVolume(id, key) {
+  const slider = document.getElementById(id);
+  const label = document.getElementById(id + '-val');
+  if (!slider) return;
+  slider.value = state.volumes[key];
+  if (label) label.textContent = slider.value + '%';
+  slider.addEventListener('input', () => {
+    state.volumes[key] = +slider.value;
+    if (label) label.textContent = slider.value + '%';
+    saveState();
+  });
+}
+
+/* --- Режимы --- */
+function setMode(mode) {
+  state.mode = mode;
+  saveState();
+  const app = document.getElementById('app');
+  const btn1 = document.getElementById('btn-mode1');
+  const btn2 = document.getElementById('btn-mode2');
+
+  if (mode === 1) {
+    app.classList.remove('mode-orange');
+    app.classList.add('mode-blue');
+    btn1.className = 'flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all accent-bg text-white';
+    btn2.className = 'flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-400 hover:text-slate-200';
+    document.getElementById('schedule-title').textContent = 'Расписание';
+  } else {
+    app.classList.remove('mode-blue');
+    app.classList.add('mode-orange');
+    btn2.className = 'flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all accent-bg text-white';
+    btn1.className = 'flex-1 py-2.5 rounded-xl text-sm font-semibold transition-all text-slate-400 hover:text-slate-200';
+    document.getElementById('schedule-title').textContent = 'График';
+  }
+  renderSchedule();
+  renderEntries();
+}
+
+/* --- Даты --- */
+function getSelectedDate() {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() + state.selectedDayOffset);
+  return d;
+}
+
+function renderDateStrip() {
+  const container = document.getElementById('date-scroll');
+  container.innerHTML = '';
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  for (let i = -3; i <= 3; i++) {
+    const d = new Date(today);
+    d.setDate(d.getDate() + i);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'day-pill shrink-0 flex flex-col items-center px-3 py-2 rounded-2xl min-w-[48px] transition-all ' +
+      (i === state.selectedDayOffset ? 'active' : 'bg-card text-slate-400 hover:bg-card2');
+    btn.innerHTML = `<span class="text-xs opacity-70">${RU_DAYS[d.getDay()]}</span><span class="text-lg font-bold">${d.getDate()}</span>`;
+    btn.addEventListener('click', () => {
+      state.selectedDayOffset = i;
+      saveState();
+      renderDateStrip();
+      renderHeader();
+      renderSchedule();
+      renderEntries();
+    });
+    container.appendChild(btn);
+  }
+}
+
+function renderHeader() {
+  const d = getSelectedDate();
+  const now = new Date();
+  document.getElementById('header-date').textContent =
+    `${RU_DAYS[d.getDay()]} ${d.getDate()} ${RU_MONTHS[d.getMonth()]}`;
+
+  const hour = now.getHours();
+  let greeting = 'Доброе утро';
+  if (hour >= 12 && hour < 18) greeting = 'Добрый день';
+  else if (hour >= 18) greeting = 'Добрый вечер';
+  const name = state.userName ? `, ${state.userName}` : '';
+  document.getElementById('header-greeting').textContent = greeting + name;
+
+  const w = WEATHER[(d.getDate() + d.getMonth()) % WEATHER.length];
+  document.getElementById('weather-icon').textContent = w.icon;
+  document.getElementById('weather-temp').textContent = w.temp + '°';
+  document.getElementById('weather-label').textContent = w.label;
+}
+
+/* --- Записи --- */
+function dayKey() {
+  return getSelectedDate().toISOString().slice(0, 10);
+}
+
+function getDayEntries() {
+  return state.entries.filter(e => e.day === dayKey()).sort((a, b) => a.time.localeCompare(b.time));
+}
+
+function renderSchedule() {
+  const list = document.getElementById('schedule-list');
+  const entries = getDayEntries();
+  list.innerHTML = '';
+
+  if (entries.length === 0) {
+    list.innerHTML = `<div class="p-6 text-center text-slate-500 text-sm">${state.mode === 1 ? 'Нет записей на этот день' : 'График пуст — добавьте слот'}</div>`;
+    return;
+  }
+
+  entries.forEach(entry => {
+    const row = document.createElement('button');
+    row.type = 'button';
+    row.className = 'time-row w-full flex items-center gap-4 px-4 py-3 text-left transition-all ' +
+      (state.activeTaskId === entry.id ? 'active' : '');
+    const modeLabel = state.mode === 2 && entry.slot ? `<span class="text-xs accent-text ml-auto">${entry.slot}</span>` : '';
+    row.innerHTML = `
+      <span class="accent-text font-bold text-lg tabular-nums">${entry.time}</span>
+      <span class="text-sm text-slate-300 truncate flex-1">${entry.text || 'Без описания'}</span>
+      ${modeLabel}
+    `;
+    row.addEventListener('click', () => activateTask(entry));
+    list.appendChild(row);
+  });
+}
+
+function renderEntries() {
+  const list = document.getElementById('entries-list');
+  const empty = document.getElementById('entries-empty');
+  const entries = getDayEntries();
+  list.innerHTML = '';
+
+  if (entries.length === 0) {
+    empty.classList.remove('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+
+  entries.forEach(entry => {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'w-full text-left p-3 rounded-xl bg-card2 hover:accent-soft transition-colors border border-transparent hover:accent-border';
+    card.innerHTML = `
+      <div class="flex items-center gap-2 mb-1">
+        <span class="accent-text font-semibold text-sm">${entry.time}</span>
+        ${state.mode === 2 && entry.slot ? `<span class="text-xs px-2 py-0.5 rounded-full accent-soft accent-text">${entry.slot}</span>` : ''}
+      </div>
+      <p class="text-sm text-slate-300">${entry.text || '—'}</p>
+    `;
+    card.addEventListener('click', () => activateTask(entry));
+    list.appendChild(card);
+  });
+}
+
+function toggleEntriesPanel() {
+  state.entriesExpanded = !state.entriesExpanded;
+  saveState();
+  const panel = document.getElementById('entries-panel');
+  const hint = document.getElementById('collapse-hint');
+  const chevron = document.getElementById('entries-chevron');
+
+  if (state.entriesExpanded) {
+    panel.classList.remove('collapsed');
+    panel.classList.add('expanded');
+    hint.classList.remove('hidden');
+    chevron.setAttribute('data-lucide', 'chevrons-down');
+  } else {
+    panel.classList.add('collapsed');
+    panel.classList.remove('expanded');
+    hint.classList.add('hidden');
+    chevron.setAttribute('data-lucide', 'chevrons-up');
+  }
+  lucide.createIcons();
+}
+
+/* --- Активная задача (нижний виджет) --- */
+function activateTask(entry) {
+  state.activeTaskId = entry.id;
+  state.widgetMuted = false;
+  state.widgetPaused = false;
+  saveState();
+  renderSchedule();
+
+  const widget = document.getElementById('bottom-widget');
+  document.getElementById('widget-time').textContent = entry.time;
+  document.getElementById('widget-text').textContent = entry.text || 'Без описания';
+  widget.classList.add('visible');
+  updateWidgetIcons();
+}
+
+function closeWidget() {
+  state.activeTaskId = null;
+  saveState();
+  document.getElementById('bottom-widget').classList.remove('visible');
+  renderSchedule();
+}
+
+function updateWidgetIcons() {
+  const muteBtn = document.getElementById('widget-mute');
+  const playBtn = document.getElementById('widget-play');
+  muteBtn.innerHTML = state.widgetMuted
+    ? '<i data-lucide="volume-x" class="w-5 h-5 text-red-400"></i>'
+    : '<i data-lucide="volume-2" class="w-5 h-5"></i>';
+  playBtn.innerHTML = state.widgetPaused
+    ? '<i data-lucide="play" class="w-5 h-5 accent-text"></i>'
+    : '<i data-lucide="pause" class="w-5 h-5"></i>';
+  lucide.createIcons();
+}
+
+/* --- Барабан времени --- */
+function appendDrumItem(col, value, pad, wrap) {
+  const item = document.createElement('div');
+  item.className = 'drum-item';
+  item.textContent = String(value).padStart(pad, '0');
+  item.dataset.value = String(value);
+  if (wrap) item.dataset.wrap = wrap;
+  col.appendChild(item);
+  return item;
+}
+
+function findCalDrumItem(col, value) {
+  const v = +value;
+  const max = col.id === 'cal-drum-hours' ? 23 : 59;
+  if (v === 0) {
+    return col.querySelector('.drum-item[data-value="0"]:not([data-wrap="next"])');
+  }
+  if (v === max) {
+    return col.querySelector(`.drum-item[data-value="${v}"]:not([data-wrap="prev"])`);
+  }
+  return col.querySelector(`.drum-item[data-value="${v}"]:not([data-wrap])`);
+}
+
+function buildDrum(containerId, max, pad = 2, mode = 'default') {
+  const col = document.getElementById(containerId);
+  if (!col) return;
+  col.innerHTML = '';
+  const spacer = document.createElement('div');
+  spacer.className = mode === 'cal' ? 'drum-spacer drum-spacer--cal' : 'drum-spacer';
+  if (mode === 'default') spacer.style.height = '58px';
+  col.appendChild(spacer.cloneNode(true));
+
+  if (mode === 'cal') appendDrumItem(col, max, pad, 'prev');
+
+  for (let i = 0; i <= max; i++) {
+    appendDrumItem(col, i, pad);
+  }
+
+  if (mode === 'cal') appendDrumItem(col, 0, pad, 'next');
+
+  col.appendChild(spacer.cloneNode(true));
+}
+
+function getDrumValue(col) {
+  const items = col.querySelectorAll('.drum-item');
+  if (!items.length) return '00';
+  const rect = col.getBoundingClientRect();
+  const center = rect.top + rect.height / 2;
+  let closest = items[0];
+  let minDist = Infinity;
+  items.forEach(item => {
+    const ir = item.getBoundingClientRect();
+    const dist = Math.abs(ir.top + ir.height / 2 - center);
+    if (dist < minDist) { minDist = dist; closest = item; }
+  });
+  items.forEach(i => i.classList.toggle('selected', i === closest));
+  return closest ? String(+closest.dataset.value).padStart(2, '0') : '00';
+}
+
+function initDrum(col) {
+  col.addEventListener('scroll', () => getDrumValue(col), { passive: true });
+
+  col.querySelectorAll('.drum-item').forEach(item => {
+    item.addEventListener('click', () => {
+      scrollDrumTo(col, +item.dataset.value);
+    });
+  });
+}
+
+function scrollDrumTo(col, value) {
+  const item = col.classList.contains('cal-drum-col')
+    ? findCalDrumItem(col, value)
+    : col.querySelector(`.drum-item[data-value="${+value}"]`);
+  if (!item || !col) return;
+  const viewH = col.clientHeight;
+  const itemH = item.offsetHeight;
+  col.scrollTop = item.offsetTop - (viewH - itemH) / 2;
+  if (col.classList.contains('cal-drum-col')) {
+    requestAnimationFrame(() => updateCalDrum3D(col));
+  }
+}
+
+function openAddScreen() {
+  buildDrum('drum-hours', 23);
+  buildDrum('drum-minutes', 59);
+  const now = new Date();
+  const hCol = document.getElementById('drum-hours');
+  const mCol = document.getElementById('drum-minutes');
+  initDrum(hCol);
+  initDrum(mCol);
+  setTimeout(() => {
+    scrollDrumTo(hCol, now.getHours());
+    scrollDrumTo(mCol, now.getMinutes());
+    getDrumValue(hCol);
+    getDrumValue(mCol);
+  }, 50);
+  document.getElementById('entry-text').value = '';
+  showScreen('screen-add');
+}
+
+const SLOTS_MODE2 = ['Утро', 'День', 'Вечер'];
+
+function saveEntry() {
+  const hCol = document.getElementById('drum-hours');
+  const mCol = document.getElementById('drum-minutes');
+  const time = `${getDrumValue(hCol)}:${getDrumValue(mCol)}`;
+  const text = document.getElementById('entry-text').value.trim();
+  const hour = +getDrumValue(hCol);
+
+  const entry = {
+    id: Date.now().toString(),
+    day: dayKey(),
+    time,
+    text,
+    slot: state.mode === 2 ? (hour < 12 ? SLOTS_MODE2[0] : hour < 18 ? SLOTS_MODE2[1] : SLOTS_MODE2[2]) : null,
+  };
+
+  state.entries.push(entry);
+  saveState();
+  renderMain();
+  showScreen('screen-main');
+  activateTask(entry);
+}
+
+/* --- Виртуальная клавиатура --- */
+function insertKeyboardText(ta, text) {
+  const start = ta.selectionStart ?? ta.value.length;
+  const end = ta.selectionEnd ?? ta.value.length;
+  ta.value = ta.value.slice(0, start) + text + ta.value.slice(end);
+  const next = start + text.length;
+  ta.setSelectionRange?.(next, next);
+}
+
+function initKeyboard(boardId = 'vkboard', textareaId = 'entry-text') {
+  const board = document.getElementById(boardId);
+  if (!board) return;
+  board.innerHTML = '';
+
+  RU_KEYBOARD.forEach(row => {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'grid gap-1 ' + (row.length <= 3 ? 'grid-cols-8' : 'grid-cols-10');
+
+    row.forEach(key => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      let span = '';
+      if (key === 'пробел') span = 'col-span-4';
+      else if (key === '⌫' || key === '↵') span = 'col-span-2';
+      btn.className = `keyboard-key bg-card2 rounded-lg py-2.5 font-medium transition-all ${span}`;
+      btn.textContent = key === 'пробел' ? 'пробел' : key;
+      btn.addEventListener('mousedown', (e) => e.preventDefault());
+      btn.addEventListener('click', () => {
+        const ta = document.getElementById(textareaId);
+        if (!ta) return;
+        if (key === '⌫') {
+          const start = ta.selectionStart ?? ta.value.length;
+          const end = ta.selectionEnd ?? ta.value.length;
+          if (start != end) {
+            ta.value = ta.value.slice(0, start) + ta.value.slice(end);
+            ta.setSelectionRange?.(start, start);
+          } else if (start > 0) {
+            ta.value = ta.value.slice(0, start - 1) + ta.value.slice(start);
+            ta.setSelectionRange?.(start - 1, start - 1);
+          }
+        } else if (key === '↵') insertKeyboardText(ta, '\n');
+        else if (key === 'пробел') insertKeyboardText(ta, ' ');
+        else insertKeyboardText(ta, key);
+        ta.focus({ preventScroll: true });
+        if (textareaId === 'cal-note-input') {
+          resizeCalNoteInput();
+          state.calendarNoteText = ta.value;
+          saveState();
+        }
+      });
+      rowEl.appendChild(btn);
+    });
+    board.appendChild(rowEl);
+  });
+}
+
+/* --- Главный рендер --- */
+function renderMain() {
+  renderDateStrip();
+  renderHeader();
+  renderSchedule();
+  renderEntries();
+
+  const panel = document.getElementById('entries-panel');
+  const hint = document.getElementById('collapse-hint');
+  if (state.entriesExpanded) {
+    panel.classList.remove('collapsed');
+    panel.classList.add('expanded');
+    hint.classList.remove('hidden');
+  } else {
+    panel.classList.add('collapsed');
+    panel.classList.remove('expanded');
+    hint.classList.add('hidden');
+  }
+
+  setMode(state.mode);
+
+  if (state.activeTaskId) {
+    const entry = state.entries.find(e => e.id === state.activeTaskId);
+    if (entry) {
+      document.getElementById('widget-time').textContent = entry.time;
+      document.getElementById('widget-text').textContent = entry.text || 'Без описания';
+      document.getElementById('bottom-widget').classList.add('visible');
+      updateWidgetIcons();
+    } else {
+      closeWidget();
+    }
+  }
+}
+
+/* --- Инициализация --- */
+document.addEventListener('DOMContentLoaded', () => {
+  try {
+    if (typeof lucide !== 'undefined') lucide.createIcons();
+    updateLiveClock();
+    setInterval(updateLiveClock, 30000);
+
+    initNavigation();
+    initLang();
+    initCalendarListeners();
+    initVolume('vol-ring', 'ring');
+    initVolume('vol-sms', 'sms');
+    initVolume('vol-alarm', 'alarm');
+    initKeyboard('vkboard', 'entry-text');
+    initKeyboard('cal-vkboard', 'cal-note-input');
+
+    const userNameEl = document.getElementById('user-name');
+    if (userNameEl) userNameEl.value = state.userName || '';
+    const volRing = document.getElementById('vol-ring');
+    if (volRing) volRing.value = state.volumes.ring;
+    const volSms = document.getElementById('vol-sms');
+    if (volSms) volSms.value = state.volumes.sms;
+    const volAlarm = document.getElementById('vol-alarm');
+    if (volAlarm) volAlarm.value = state.volumes.alarm;
+
+    const btnMode1 = document.getElementById('btn-mode1');
+    const btnMode2 = document.getElementById('btn-mode2');
+    if (btnMode1) btnMode1.addEventListener('click', () => setMode(1));
+    if (btnMode2) btnMode2.addEventListener('click', () => setMode(2));
+    const btnToggle = document.getElementById('btn-toggle-entries');
+    if (btnToggle) btnToggle.addEventListener('click', toggleEntriesPanel);
+    const btnAdd = document.getElementById('btn-add-entry');
+    if (btnAdd) btnAdd.addEventListener('click', openAddScreen);
+    const btnBack = document.getElementById('btn-add-back');
+    if (btnBack) btnBack.addEventListener('click', () => showScreen('screen-main'));
+    const btnSave = document.getElementById('btn-save-entry');
+    if (btnSave) btnSave.addEventListener('click', saveEntry);
+
+    const widgetMute = document.getElementById('widget-mute');
+    if (widgetMute) widgetMute.addEventListener('click', () => {
+      state.widgetMuted = !state.widgetMuted;
+      saveState();
+      updateWidgetIcons();
+    });
+    const widgetPlay = document.getElementById('widget-play');
+    if (widgetPlay) widgetPlay.addEventListener('click', () => {
+      state.widgetPaused = !state.widgetPaused;
+      saveState();
+      updateWidgetIcons();
+    });
+    const widgetClose = document.getElementById('widget-close');
+    if (widgetClose) widgetClose.addEventListener('click', closeWidget);
+
+    resolveInitialScreen();
+  } catch (err) {
+    console.error(err);
+    ensureDefaultLang();
+    showCalendarScreen();
+  }
+});
+
+  </script>
+</body>
+</html>
